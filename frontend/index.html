@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#080b0a">
+    <title>ScamShield AI | Digital Safety Layer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/motion.css">
+</head>
+
+<body>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <header class="nav">
+        <a class="brand" href="#home"><b>S<span>·</span></b> SCAMSHIELD <em>AI</em></a>
+        <nav id="navLinks"><a href="#features">Capabilities</a><a href="#how">How it works</a><a
+                href="#technology">Technology</a></nav>
+        <a class="nav-cta" href="dashboard.html">Open dashboard ↗</a><button id="menuToggle"
+            aria-label="Toggle menu">☰</button>
+    </header>
+    <main>
+        <section class="hero wrap" id="home">
+            <div>
+                <div class="eyebrow"><i></i> INTELLIGENCE-POWERED DIGITAL PROTECTION</div>
+                <h1>Stay one step<br>ahead of <span>the scam.</span></h1>
+                <p class="lead">A smarter security layer that analyses suspicious messages and URLs to help you spot
+                    digital threats before they reach you.</p>
+                <div class="actions"><a class="btn primary" href="#scanner">Scan something ↗</a><a class="btn quiet"
+                        href="#how">Explore the platform →</a></div>
+                <div class="proof"><b>✳</b>
+                    <div><strong>Two detection layers.</strong><small>One safer digital experience.</small></div>
+                </div>
+            </div>
+            <div class="visual">
+                <div class="grid"></div>
+                <div class="orbit"></div>
+                <div class="halo"></div>
+                <div class="shield">
+                    <div class="shield-head">THREAT MONITOR <span>● LIVE</span></div>
+                    <div class="symbol">⬡</div><b>Your safety layer</b><small>ANALYSIS SYSTEM READY</small>
+                    <div class="beam"></div>
+                    <div class="shield-foot">SMS DETECTION <span>URL INTELLIGENCE</span></div>
+                </div>
+                <div class="chip chip-one">✓ <div><b>Message analysis</b><small>AI-powered screening</small></div>
+                </div>
+                <div class="chip chip-two">↗ <div><b>URL inspection</b><small>Phishing risk assessment</small></div>
+                </div>
+            </div>
+        </section>
+        <section class="metrics wrap">
+            <div><b>02</b><small>Detection channels</small></div>
+            <div><b>AI</b><small>Model-powered analysis</small></div>
+            <div><b>24/7</b><small>Digital risk awareness</small></div>
+            <div><b>01</b><small>Unified interface</small></div>
+        </section>
+        <section class="features wrap" id="features">
+            <div class="eyebrow">BUILT FOR THE WAY THREATS MOVE</div>
+            <h2>More awareness.<br><span class="muted">Less uncertainty.</span></h2>
+            <p class="section-lead">Inspect the two everyday channels commonly used to deliver scams, all from one
+                focused workspace.</p>
+            <div class="cards">
+                <article>
+                    <div class="feature-icon">✉</div><small>01 / MESSAGE SECURITY</small>
+                    <h3>SMS spam detection</h3>
+                    <p>Analyse message content for suspicious patterns and classify it with your trained
+                        machine-learning models.</p><a href="#scanner" data-mode="text">Analyse a message ↗</a>
+                </article>
+                <article class="highlight">
+                    <div class="feature-icon">⌁</div><small>02 / LINK SECURITY</small>
+                    <h3>Phishing URL detection</h3>
+                    <p>Inspect URL characteristics and estimate phishing risk using your dedicated URL detection model.
+                    </p><a href="#scanner" data-mode="url">Inspect a URL ↗</a>
+                </article>
+            </div>
+        </section>
+        <section class="scanner wrap" id="scanner">
+            <div>
+                <div class="eyebrow"><i></i> INTERACTIVE DEMO</div>
+                <h2>Put a threat<br>under the <span>microscope.</span></h2>
+                <p class="section-lead">Choose what you'd like to inspect. Scans connect to your FastAPI backend.</p>
+                <small class="privacy">⌑ Avoid entering passwords, OTPs or sensitive information.</small>
+            </div>
+            <div class="panel">
+                <div class="tabs"><button class="tab active" data-tab="url">⌁ URL scan</button><button class="tab"
+                        data-tab="text">✉ SMS scan</button></div>
+                <form id="scanForm"><label id="scanLabel" for="scanInput">PASTE A URL TO INSPECT</label><textarea
+                        id="scanInput" rows="4" required placeholder="https://example.com/login"></textarea>
+                    <div class="scan-foot"><small id="inputHint">We'll assess the URL for phishing
+                            indicators.</small><button class="btn primary" id="scanButton">Analyse ↗</button></div>
+                </form>
+                <div class="result" id="scanResult" aria-live="polite">◎ &nbsp; Your analysis will appear here.</div>
+            </div>
+        </section>
+        <section class="how wrap" id="how">
+            <div class="eyebrow">A CLEARER WAY TO CHECK</div>
+            <h2>From input to <span class="muted">insight.</span></h2>
+            <div class="steps">
+                <article><b>01</b>
+                    <h3>Submit</h3>
+                    <p>Paste a suspicious message or URL into the scanner.</p>
+                </article>
+                <article><b>02</b>
+                    <h3>Analyse</h3>
+                    <p>The detection pipeline extracts signals and evaluates the input.</p>
+                </article>
+                <article><b>03</b>
+                    <h3>Understand</h3>
+                    <p>Review the classification and risk score before deciding what to do.</p>
+                </article>
+            </div>
+        </section>
+        <section class="tech wrap" id="technology">
+            <div>
+                <div class="eyebrow">UNDER THE HOOD</div>
+                <h2>Research-driven.<br><span class="muted">Built to be useful.</span></h2>
+            </div>
+            <div class="tags"><span>Python</span><span>FastAPI</span><span>Machine
+                    Learning</span><span>NLP</span><span>URL Feature Engineering</span></div>
+        </section>
+    </main>
+    <footer class="footer wrap"><a class="brand" href="#home"><b>S<span>·</span></b> SCAMSHIELD
+            <em>AI</em></a><small>Think before you click. Verify before you trust.</small><small>© <span
+                id="year"></span> ScamShield AI</small></footer>
+    <script src="js/motion.js"></script>
+    <script src="js/main.js"></script>
+    
+</body>
+
+</html>

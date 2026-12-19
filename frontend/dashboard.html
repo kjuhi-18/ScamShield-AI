@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ScamShield AI | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/motion.css">
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><b>S<span>·</span></b> SCAMSHIELD
+            <em>AI</em></a><small class="overline">WORKSPACE</small>
+        <nav><a class="active" href="#overview">▦ &nbsp; Overview</a><a href="#url-scanner">⌁ &nbsp; URL scanner</a><a
+                href="#sms-scanner">✉ &nbsp; SMS scanner</a><a href="#activity">◷ &nbsp; Scan history</a>
+            <a href="analytics.html" class="nav-item">
+    <span>▥</span> Analytics
+</a></nav>
+        <div class="side-bottom">
+            <div class="connection"><i></i>
+                <div><b>Detection systems</b><small>API connection pending</small></div>
+            </div><a href="index.html">↗ &nbsp; Back to website</a>
+            <div class="profile"><b>K</b><span>Workspace<small>Local preview</small></span></div>
+        </div>
+    </aside>
+    <main class="main" id="overview">
+        <header class="topbar"><button id="menu">☰</button>
+            <div>Workspace <span>/</span> <b>Overview</b></div><small id="date"></small>
+        </header>
+        <section class="welcome">
+            <div><label>● &nbsp; SECURITY OVERVIEW</label>
+                <h1>Good to see you<span>.</span></h1>
+                <p>Here's what's happening across your digital security workspace.</p>
+            </div><a class="cta" href="#url-scanner">＋ New scan</a>
+        </section>
+        <section class="stats">
+            <article><small>Total scans</small><b id="total">0</b><em>Session activity</em></article>
+            <article><small>Threats detected</small><b id="threats">0</b><em>Flagged by models</em></article>
+            <article><small>Safe results</small><b id="safe">0</b><em>Classified as safe</em></article>
+            <article><small>Detection channels</small><b>02</b><em class="green">SMS + URL analysis</em></article>
+        </section>
+        <section class="grid">
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Scan activity</h2>
+                        <p>Actual scans recorded over the last 7 days</p>
+                    </div><small>LAST 7 DAYS</small>
+                </div>
+                <div class="legend"><span>🟩 Safe</span><span>🟧 Threats</span></div>
+                <div class="chart">
+                    <div class="bars" id="activityBars"></div>
+                    <div class="days" id="activityDays"></div>
+                </div>
+                <p class="note" id="chartNote">
+                    Activity updates automatically as you scan.
+                </p>
+            </article>
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Detection channels</h2>
+                        <p>Available analysis pipelines</p>
+                    </div>
+                </div>
+
+                <div class="donut" id="threatDonut">
+                    <div>
+                        <b id="threatTotal">0</b>
+                        <small>THREATS</small>
+                    </div>
+                </div>
+
+                <div class="channel-legend">
+                    <span>
+                        <i class="legend-dot url-dot"></i>
+                        URL phishing: <b id="urlThreatCount">0</b>
+                    </span>
+                    <span>
+                        <i class="legend-dot sms-dot"></i>
+                        SMS spam: <b id="smsThreatCount">0</b>
+                    </span>
+                </div>
+                <p class="note">Distribution of threats detected by each model.</p>
+
+                <div class="channel-legend"><span>🟩 URL phishing</span><span>🟧 SMS spam</span></div>
+                <p class="note">Channel mix will populate from actual scans.</p>
+            </article>
+        </section>
+        <section class="panel quick">
+            <div class="panel-head">
+                <div>
+                    <h2>Quick actions</h2>
+                    <p>Start an analysis with either detection model.</p>
+                </div>
+            </div>
+            <div class="quick-links"><a href="#url-scanner"><b>⌁</b><span>Inspect a URL<small>Check a link for phishing
+                            indicators.</small></span>↗</a><a href="#sms-scanner"><b>✉</b><span>Analyse an
+                        SMS<small>Screen a message for spam patterns.</small></span>↗</a></div>
+        </section>
+        <section class="panel scanner" id="url-scanner">
+            <div class="panel-head">
+                <div><label>URL INTELLIGENCE</label>
+                    <h2>Phishing URL scanner</h2>
+                    <p>Submit a link to estimate its phishing risk.</p>
+                </div><small>RANDOM FOREST MODEL</small>
+            </div>
+            <form id="urlForm"><label>URL TO ANALYSE</label>
+                <div class="formrow"><input id="urlInput" type="url" required
+                        placeholder="https://example.com/login"><button class="cta">Analyse URL ↗</button></div>
+            </form>
+            <div class="output" id="urlOutput">◎ &nbsp; URL analysis results will appear here.</div>
+        </section>
+        <section class="panel scanner" id="sms-scanner">
+            <div class="panel-head">
+                <div><label>MESSAGE INTELLIGENCE</label>
+                    <h2>SMS spam scanner</h2>
+                    <p>Check a message for suspicious or unsolicited content.</p>
+                </div><small>TEXT DETECTION MODELS</small>
+            </div>
+            <form id="smsForm"><label>MESSAGE CONTENT</label><textarea id="smsInput" rows="3" required
+                    placeholder="Paste the message you want to inspect..."></textarea>
+                <div class="formrow"><small>Do not include OTPs or private information.</small><button
+                        class="cta">Analyse SMS ↗</button></div>
+            </form>
+            <div class="output" id="smsOutput">◎ &nbsp; SMS analysis results will appear here.</div>
+        </section>
+        <section class="panel history" id="activity">
+            <div class="panel-head">
+                <div>
+                    <h2>Recent scan activity</h2>
+                    <p>Latest analyses in this browser session.</p>
+                </div><button id="clear">Clear history</button>
+            </div>
+            <div class="history-controls">
+                <input type="search" id="historySearch" placeholder="Search scanned URLs or messages...">
+
+                <select id="typeFilter">
+                    <option value="all">All types</option>
+                    <option value="URL">URL scans</option>
+                    <option value="SMS">SMS scans</option>
+                </select>
+
+                <select id="resultFilter">
+                    <option value="all">All results</option>
+                    <option value="threat">Threats only</option>
+                    <option value="safe">Safe only</option>
+                </select>
+            </div>
+            <div class="tablewrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>INPUT</th>
+                            <th>TYPE</th>
+                            <th>RESULT</th>
+                            <th>RISK</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history">
+                        <tr>
+                            <td colspan="5">No scans yet. Run an analysis to see activity here.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <footer>SCAMSHIELD AI · SECURITY WORKSPACE <span>Think before you click. Verify before you trust.</span>
+        </footer>
+
+        <!-- Scan Investigation Modal -->
+        <div class="modal-overlay" id="scanModal">
+            <div class="scan-modal">
+                <div class="modal-header">
+                    <div>
+                        <label>SECURITY INVESTIGATION</label>
+                        <h2>Scan details</h2>
+                    </div>
+                    <button id="closeModal" class="modal-close">✕</button>
+                </div>
+
+                <div class="modal-verdict" id="modalVerdict"></div>
+
+                <div class="detail-block">
+                    <label>SCANNED INPUT</label>
+                    <div id="modalInput" class="detail-input"></div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-block">
+                        <label>SCAN TYPE</label>
+                        <b id="modalType">—</b>
+                    </div>
+                    <div class="detail-block">
+                        <label>MODEL</label>
+                        <b id="modalModel">—</b>
+                    </div>
+                    <div class="detail-block">
+                        <label>MODEL SCORE</label>
+                        <b id="modalScore">—</b>
+                    </div>
+                    <div class="detail-block">
+                        <label>SCAN TIME</label>
+                        <b id="modalTime">—</b>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="deleteScan" class="delete-btn">
+                        Delete scan
+                    </button>
+                    <button id="closeModalBottom" class="cta">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <script src="js/motion.js"></script>
+    <script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

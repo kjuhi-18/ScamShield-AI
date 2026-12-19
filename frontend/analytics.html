@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | ScamShield AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/analytics.css">
+</head>
+
+<body class="analytics-page">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <a href="index.html" class="brand">
+                <span class="brand-icon">⬡</span>
+                <span>SCAMSHIELD<span class="brand-ai">.AI</span></span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span>◫</span> Overview
+                </a>
+
+                <a href="analytics.html" class="nav-item active">
+                    <span>▥</span> Analytics
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    SYSTEM OPERATIONAL
+                </div>
+                <a href="index.html" class="nav-item">
+                    <span>↗</span> Back to Home
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main analytics-main">
+
+            <header class="analytics-header">
+                <div>
+                    <div class="eyebrow">INTELLIGENCE / ANALYTICS</div>
+                    <h1>Security <span>Insights.</span></h1>
+                    <p>Understand your detection activity and threat patterns.</p>
+                </div>
+
+                <div class="analytics-header-right">
+                    <span class="live-indicator">
+                        <span class="status-dot"></span>
+                        LIVE DATA
+                    </span>
+                    <button id="refreshAnalytics" class="refresh-btn">↻ Refresh</button>
+                </div>
+            </header>
+
+            <div class="analytics-notice">
+                <span>ⓘ</span>
+                Analytics are calculated from scan history saved in this browser.
+            </div>
+
+            <!-- KPI CARDS -->
+            <section class="analytics-kpis">
+
+                <div class="analytics-kpi">
+                    <div class="kpi-top">
+                        <span>TOTAL SCANS</span>
+                        <span class="kpi-icon">⌁</span>
+                    </div>
+                    <h2 id="totalScans">0</h2>
+                    <p>All recorded scans</p>
+                </div>
+
+                <div class="analytics-kpi">
+                    <div class="kpi-top">
+                        <span>THREATS DETECTED</span>
+                        <span class="kpi-icon danger">⌁</span>
+                    </div>
+                    <h2 id="threatScans">0</h2>
+                    <p>Suspicious inputs identified</p>
+                </div>
+
+                <div class="analytics-kpi">
+                    <div class="kpi-top">
+                        <span>SAFE SCANS</span>
+                        <span class="kpi-icon">✓</span>
+                    </div>
+                    <h2 id="safeScans">0</h2>
+                    <p>Legitimate messages and URLs</p>
+                </div>
+
+                <div class="analytics-kpi">
+                    <div class="kpi-top">
+                        <span>THREAT RATE</span>
+                        <span class="kpi-icon danger">%</span>
+                    </div>
+                    <h2 id="threatRate">0%</h2>
+                    <p>Threats as a share of all scans</p>
+                </div>
+
+            </section>
+
+            <!-- ACTIVITY + VERDICT -->
+            <section class="analytics-grid">
+
+                <div class="analytics-panel activity-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Scan Activity</h3>
+                            <p>Daily scanning volume · Last 7 days</p>
+                        </div>
+                        <span class="panel-tag">WEEKLY</span>
+                    </div>
+
+                    <div id="weeklyChart" class="weekly-chart"></div>
+                </div>
+
+                <div class="analytics-panel verdict-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Verdict Distribution</h3>
+                            <p>Safe vs suspicious scans</p>
+                        </div>
+                    </div>
+
+                    <div class="verdict-content">
+                        <div id="verdictDonut" class="verdict-donut">
+                            <div class="donut-center">
+                                <strong id="donutTotal">0</strong>
+                                <span>SCANS</span>
+                            </div>
+                        </div>
+
+                        <div class="verdict-legend">
+                            <div>
+                                <span class="legend-dot safe-dot"></span>
+                                <span>Safe</span>
+                                <strong id="donutSafe">0</strong>
+                            </div>
+                            <div>
+                                <span class="legend-dot threat-dot"></span>
+                                <span>Threats</span>
+                                <strong id="donutThreat">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- DETECTION CHANNELS + MODELS -->
+            <section class="analytics-grid lower-grid">
+
+                <div class="analytics-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Detection Channels</h3>
+                            <p>Scans by detection category</p>
+                        </div>
+                    </div>
+
+                    <div class="channel-list">
+                        <div class="channel-item">
+                            <div class="channel-info">
+                                <span class="channel-symbol url-symbol">↗</span>
+                                <div>
+                                    <strong>URL Detection</strong>
+                                    <small>Phishing URL analysis</small>
+                                </div>
+                                <b id="urlCount">0</b>
+                            </div>
+                            <div class="channel-track">
+                                <div id="urlBar" class="channel-fill url-fill"></div>
+                            </div>
+                        </div>
+
+                        <div class="channel-item">
+                            <div class="channel-info">
+                                <span class="channel-symbol sms-symbol">✉</span>
+                                <div>
+                                    <strong>SMS Detection</strong>
+                                    <small>Spam message analysis</small>
+                                </div>
+                                <b id="smsCount">0</b>
+                            </div>
+                            <div class="channel-track">
+                                <div id="smsBar" class="channel-fill sms-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="analytics-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Threat Detection Insights</h3>
+                            <p>Threat patterns across detection channels</p>
+                        </div>
+                        <span class="panel-tag">INSIGHTS</span>
+                    </div>
+
+                    <div class="insight-list">
+
+                        <div class="insight-item">
+                            <div class="insight-icon danger-icon">!</div>
+                            <div class="insight-details">
+                                <strong>SMS Threats</strong>
+                                <span>Spam messages identified</span>
+                            </div>
+                            <div class="insight-value">
+                                <strong id="smsThreats">0</strong>
+                                <small id="smsThreatRate">0% rate</small>
+                            </div>
+                        </div>
+
+                        <div class="insight-item">
+                            <div class="insight-icon url-insight-icon">↗</div>
+                            <div class="insight-details">
+                                <strong>Phishing URLs</strong>
+                                <span>Malicious URLs identified</span>
+                            </div>
+                            <div class="insight-value">
+                                <strong id="urlThreats">0</strong>
+                                <small id="urlThreatRate">0% rate</small>
+                            </div>
+                        </div>
+
+                        <div class="insight-summary">
+                            <span>OVERALL THREAT RATE</span>
+                            <strong id="overallThreatRate">0%</strong>
+                        </div>
+
+                    </div>
+                </div>
+
+
+            </section>
+
+            <!-- RECENT ACTIVITY -->
+            <section class="analytics-panel recent-analytics">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Scan Activity</h3>
+                        <p>Your latest recorded detections</p>
+                    </div>
+                    <a href="dashboard.html" class="view-all-link">Open Dashboard ↗</a>
+                </div>
+
+                <div class="analytics-table-wrap">
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>INPUT</th>
+                                <th>TYPE</th>
+                                <th>VERDICT</th>
+                                <th>MODEL</th>
+                                <th>TIME</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentAnalytics">
+                            <tr>
+                                <td colspan="5" class="empty-state">No scans recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="analytics-footer">
+                SCAMSHIELD AI <span>·</span> SECURITY INTELLIGENCE DASHBOARD
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="js/analytics.js"></script>
+    <script src="js/motion.js"></script>
+
+</body>
+
+</html>
