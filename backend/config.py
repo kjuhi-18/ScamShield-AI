@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     app_name: str = "ScamShield AI"
     app_version: str = "1.0.0"
     environment: str = "development"
+    database_url: str
 
     allowed_origins: str = (
         "http://127.0.0.1:5500,"

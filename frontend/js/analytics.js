@@ -1,37 +1,37 @@
+const API = "http://127.0.0.1:8000";
+let analyticsRecords = [];
 
-const HISTORY_KEY = "scamshield_scan_history";
+function normalizeAnalyticsRecord(record) {
+    const createdAt = record.created_at || record.timestamp || null;
+    const score = record.score ?? null;
 
-function getRecords() {
-    try {
-        const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-        return Array.isArray(stored) ? stored : [];
-    } catch (error) {
-        console.error("Could not read scan history:", error);
-        return [];
+    return {
+        id: String(record.id),
+        input: record.input_text ?? record.input ?? "",
+        type: String(record.scan_type ?? record.type ?? "").toUpperCase(),
+        pred: record.prediction ?? record.pred ?? "unknown",
+        model: record.model || "Not recorded",
+        score,
+        timestamp: createdAt,
+        createdAt,
+        time: createdAt ? new Date(createdAt).toLocaleString() : "Not available"
+    };
+}
+
+async function getRecords() {
+    const response = await fetch(`${API}/history?limit=200&offset=0`);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.message || "Could not load analytics data.");
     }
+
+    return (data.records || []).map(normalizeAnalyticsRecord);
 }
 
 function isThreat(record) {
-    const prediction = String(record.pred || record.prediction || "").toLowerCase();
+    const prediction = String(record.pred || "").toLowerCase();
     return prediction === "phishing" || prediction === "spam";
-}
-
-function formatTime(record) {
-    const dateValue = record.timestamp || record.createdAt;
-
-    if (dateValue) {
-        const date = new Date(dateValue);
-        if (!Number.isNaN(date.getTime())) {
-            return date.toLocaleString([], {
-                day: "2-digit",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit"
-            });
-        }
-    }
-
-    return record.time || "Not available";
 }
 
 function renderKPIs(records) {
@@ -44,13 +44,11 @@ function renderKPIs(records) {
     document.getElementById("threatScans").textContent = threats;
     document.getElementById("safeScans").textContent = safe;
     document.getElementById("threatRate").textContent = `${rate}%`;
-
     document.getElementById("donutTotal").textContent = total;
     document.getElementById("donutSafe").textContent = safe;
     document.getElementById("donutThreat").textContent = threats;
 
     const safeAngle = total ? (safe / total) * 360 : 0;
-
     document.getElementById("verdictDonut").style.background =
         `conic-gradient(#83fca3 0deg ${safeAngle}deg, #ff6666 ${safeAngle}deg 360deg)`;
 }
@@ -58,14 +56,12 @@ function renderKPIs(records) {
 function renderWeeklyChart(records) {
     const container = document.getElementById("weeklyChart");
     container.innerHTML = "";
-
     const days = [];
 
     for (let i = 6; i >= 0; i--) {
         const date = new Date();
         date.setHours(0, 0, 0, 0);
         date.setDate(date.getDate() - i);
-
         days.push({
             date,
             label: date.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase(),
@@ -74,20 +70,15 @@ function renderWeeklyChart(records) {
     }
 
     records.forEach(record => {
-        const value = record.timestamp || record.createdAt;
-        if (!value) return;
-
-        const date = new Date(value);
+        if (!record.timestamp) return;
+        const date = new Date(record.timestamp);
         if (Number.isNaN(date.getTime())) return;
-
         date.setHours(0, 0, 0, 0);
-
         const day = days.find(item => item.date.getTime() === date.getTime());
         if (day) day.count++;
     });
 
     const maximum = Math.max(...days.map(day => day.count), 1);
-
     days.forEach(day => {
         const column = document.createElement("div");
         column.className = "chart-column";
@@ -116,90 +107,52 @@ function renderWeeklyChart(records) {
 }
 
 function renderChannels(records) {
-    const urls = records.filter(record =>
-        String(record.type || "").toUpperCase() === "URL"
-    ).length;
-
-    const sms = records.filter(record =>
-        String(record.type || "").toUpperCase() === "SMS"
-    ).length;
-
+    const urls = records.filter(r => r.type === "URL").length;
+    const sms = records.filter(r => r.type === "SMS").length;
     const total = urls + sms;
-    const urlPercentage = total ? (urls / total) * 100 : 0;
-    const smsPercentage = total ? (sms / total) * 100 : 0;
 
     document.getElementById("urlCount").textContent = urls;
     document.getElementById("smsCount").textContent = sms;
-
-    document.getElementById("urlBar").style.width = `${urlPercentage}%`;
-    document.getElementById("smsBar").style.width = `${smsPercentage}%`;
+    document.getElementById("urlBar").style.width = `${total ? urls / total * 100 : 0}%`;
+    document.getElementById("smsBar").style.width = `${total ? sms / total * 100 : 0}%`;
 }
 
 function renderThreatInsights(records) {
-    const smsRecords = records.filter(record =>
-        String(record.type || "").toUpperCase() === "SMS"
-    );
-
-    const urlRecords = records.filter(record =>
-        String(record.type || "").toUpperCase() === "URL"
-    );
+    const smsRecords = records.filter(r => r.type === "SMS");
+    const urlRecords = records.filter(r => r.type === "URL");
 
     const smsThreats = smsRecords.filter(isThreat).length;
     const urlThreats = urlRecords.filter(isThreat).length;
 
-    const smsRate = smsRecords.length
-        ? (smsThreats / smsRecords.length) * 100
-        : 0;
+    const smsRate = smsRecords.length ? smsThreats / smsRecords.length * 100 : 0;
+    const urlRate = urlRecords.length ? urlThreats / urlRecords.length * 100 : 0;
 
-    const urlRate = urlRecords.length
-        ? (urlThreats / urlRecords.length) * 100
-        : 0;
-
-    const totalThreats = smsThreats + urlThreats;
     const overallRate = records.length
-        ? (totalThreats / records.length) * 100
-        : 0;
+        ? (smsThreats + urlThreats) / records.length * 100 : 0;
 
     document.getElementById("smsThreats").textContent = smsThreats;
     document.getElementById("urlThreats").textContent = urlThreats;
-
-    document.getElementById("smsThreatRate").textContent =
-        `${smsRate.toFixed(1)}% threat rate`;
-
-    document.getElementById("urlThreatRate").textContent =
-        `${urlRate.toFixed(1)}% threat rate`;
-
-    document.getElementById("overallThreatRate").textContent =
-        `${overallRate.toFixed(1)}%`;
+    document.getElementById("smsThreatRate").textContent = `${smsRate.toFixed(1)}% threat rate`;
+    document.getElementById("urlThreatRate").textContent = `${urlRate.toFixed(1)}% threat rate`;
+    document.getElementById("overallThreatRate").textContent = `${overallRate.toFixed(1)}%`;
 }
-
 
 function renderRecentActivity(records) {
     const tbody = document.getElementById("recentAnalytics");
     tbody.innerHTML = "";
 
-    const latest = [...records]
-        .sort((a, b) => {
-            const dateA = new Date(a.timestamp || a.createdAt || 0).getTime();
-            const dateB = new Date(b.timestamp || b.createdAt || 0).getTime();
-            return dateB - dateA;
-        })
-        .slice(0, 8);
+    const latest = [...records].sort((a, b) =>
+        new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime()
+    ).slice(0, 8);
 
     if (!latest.length) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty-state">
-                    No scans recorded yet. Try scanning a URL or SMS first.
-                </td>
-            </tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">
+            No scans recorded yet. Try scanning a URL or SMS first.
+        </td></tr>`;
         return;
     }
 
     latest.forEach(record => {
-        const threat = isThreat(record);
-        const prediction = record.pred || record.prediction || "Unknown";
-
         const tr = document.createElement("tr");
 
         const input = document.createElement("td");
@@ -212,44 +165,54 @@ function renderRecentActivity(records) {
 
         const verdict = document.createElement("td");
         const pill = document.createElement("span");
-        pill.className = `verdict-pill ${threat ? "threat" : "safe"}`;
-        pill.textContent = String(prediction).toUpperCase();
+        pill.className = `verdict-pill ${isThreat(record) ? "threat" : "safe"}`;
+        pill.textContent = String(record.pred).toUpperCase();
         verdict.appendChild(pill);
 
         const model = document.createElement("td");
         model.textContent = record.model || "Not recorded";
 
         const time = document.createElement("td");
-        time.textContent = formatTime(record);
+        time.textContent = record.time;
 
         tr.append(input, type, verdict, model, time);
         tbody.appendChild(tr);
     });
 }
 
+async function renderAnalytics() {
+    const refresh = document.getElementById("refreshAnalytics");
+    if (refresh) refresh.disabled = true;
 
-function renderAnalytics() {
-    const records = getRecords();
+    try {
+        analyticsRecords = await getRecords();
 
-    renderKPIs(records);
-    renderWeeklyChart(records);
-    renderChannels(records);
-    renderThreatInsights(records);
-    renderRecentActivity(records);
+        renderKPIs(analyticsRecords);
+        renderWeeklyChart(analyticsRecords);
+        renderChannels(analyticsRecords);
+        renderThreatInsights(analyticsRecords);
+        renderRecentActivity(analyticsRecords);
+
+    } catch (error) {
+        console.error("Analytics database request failed:", error);
+
+        const tbody = document.getElementById("recentAnalytics");
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">
+                Could not load analytics from the database. Check that FastAPI is running.
+            </td></tr>`;
+        }
+
+    } finally {
+        if (refresh) refresh.disabled = false;
+    }
 }
-
 
 document.addEventListener("DOMContentLoaded", () => {
     renderAnalytics();
 
     document.getElementById("refreshAnalytics")
-        .addEventListener("click", renderAnalytics);
+        ?.addEventListener("click", renderAnalytics);
 
-    // Refresh when returning to this tab after another page updates history.
     window.addEventListener("focus", renderAnalytics);
-
-    // Refresh when another browser tab updates scan history.
-    window.addEventListener("storage", event => {
-        if (event.key === HISTORY_KEY) renderAnalytics();
-    });
 });

@@ -1,0 +1,91 @@
+[
+    {
+        "url": "https://chatgpt.com",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 0,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    },
+    {
+        "url": "https://www.google.com",
+        "ml_prediction": "legitimate",
+        "ml_probability": 0.002263,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 0,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [],
+        "signal_alignment": "BOTH_SHOW_LOW_RISK_SIGNALS",
+        "errors": []
+    },
+    {
+        "url": "http://192.168.1.10/login",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 32,
+        "heuristic_level": "MODERATE",
+        "heuristic_indicators": [
+            "IP_ADDRESS_HOST",
+            "NO_HTTPS",
+            "SUSPICIOUS_KEYWORDS"
+        ],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    },
+    {
+        "url": "https://example.com/login",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 4,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [
+            "SUSPICIOUS_KEYWORDS"
+        ],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    },
+    {
+        "url": "https://bit.ly/example",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 12,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [
+            "URL_SHORTENER"
+        ],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    },
+    {
+        "url": "https://example.com/download.exe",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 12,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [
+            "SUSPICIOUS_FILE_EXTENSION"
+        ],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    },
+    {
+        "url": "https://example.com/%2F%2Fredirect",
+        "ml_prediction": "phishing",
+        "ml_probability": 1.0,
+        "ml_threshold": 0.17600180187747289,
+        "heuristic_score": 5,
+        "heuristic_level": "LOW",
+        "heuristic_indicators": [
+            "ENCODED_CHARACTERS"
+        ],
+        "signal_alignment": "MIXED_OR_INCONCLUSIVE",
+        "errors": []
+    }
+]

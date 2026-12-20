@@ -13,10 +13,15 @@ from src.text_detection.schemas import (
     TextPredictionRequest,
     TextPredictionResponse
 )
+from backend.history import router as history_router
 from backend.config import settings
 from src.url_detection.predict import predict_url
 from src.url_detection.schemas import URLRequest, URLResponse
+from fastapi import Depends
+from sqlalchemy.orm import Session
 
+from backend.database import get_db
+from backend.models import ScanHistory
 
 # Logging configuration
 logging.basicConfig(level=logging.INFO)
@@ -39,7 +44,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -142,19 +147,44 @@ def health():
         "status": "healthy",
         "service": "ScamShield AI"
     }
+
 @app.post(
     "/predict/text",
     response_model=TextPredictionResponse
 )
 @limiter.limit(settings.rate_limit)
-def predict_text(request: Request, body: TextPredictionRequest):
+def predict_text(
+    request: Request,
+    body: TextPredictionRequest,
+    db: Session = Depends(get_db)
+):
     try:
         result = predict_spam(
             body.message,
             body.model
         )
 
-        return TextPredictionResponse(**result)
+        response = TextPredictionResponse(**result)
+
+        # Select the available model score.
+        score = response.spam_probability
+        score_type = "spam_probability"
+
+        if score is None:
+            score = response.decision_score
+            score_type = "decision_score"
+
+        save_scan(
+            db=db,
+            scan_type="SMS",
+            input_text=body.message,
+            prediction=response.prediction,
+            model=response.model,
+            score=score,
+            score_type=score_type if score is not None else None
+        )
+
+        return response
 
     except ValueError as error:
         raise HTTPException(
@@ -174,10 +204,29 @@ def predict_text(request: Request, body: TextPredictionRequest):
     "/predict/url",
     response_model=URLResponse
 )
-@limiter.limit("30/minute")
-def predict_url_endpoint(request: Request, body: URLRequest):
+@limiter.limit(settings.rate_limit)
+def predict_url_endpoint(
+    request: Request,
+    body: URLRequest,
+    db: Session = Depends(get_db)
+):
     try:
-        return predict_url(body.url)
+        result = predict_url(body.url)
+
+        response = URLResponse(**result)
+
+        save_scan(
+            db=db,
+            scan_type="URL",
+            input_text=body.url,
+            prediction=response.prediction,
+            model="url_random_forest",
+            score=response.phishing_probability,
+            score_type="phishing_probability",
+            threshold=response.threshold
+        )
+
+        return response
 
     except ValueError as error:
         raise HTTPException(
@@ -192,3 +241,42 @@ def predict_url_endpoint(request: Request, body: URLRequest):
             status_code=500,
             detail="URL prediction failed. Please try again later."
         )
+app.include_router(history_router)
+
+def save_scan(
+    db: Session,
+    scan_type: str,
+    input_text: str,
+    prediction: str,
+    model: str = None,
+    score: float = None,
+    score_type: str = None,
+    threshold: float = None
+):
+    try:
+        record = ScanHistory(
+            scan_type=scan_type,
+            input_text=input_text,
+            prediction=prediction,
+            model=model,
+            score=score,
+            score_type=score_type,
+            threshold=threshold
+        )
+
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+
+        logger.info(
+            "%s scan saved successfully. ID: %s",
+            scan_type,
+            record.id
+        )
+
+        return record
+
+    except Exception:
+        db.rollback()
+        logger.exception("Failed to save %s scan to database", scan_type)
+        return None

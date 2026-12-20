@@ -1,0 +1,8 @@
+url,ml_prediction,ml_probability,ml_threshold,heuristic_score,heuristic_level,heuristic_indicators,signal_alignment,errors
+https://chatgpt.com,phishing,1.0,0.17600180187747289,0,LOW,,MIXED_OR_INCONCLUSIVE,
+https://www.google.com,legitimate,0.002263,0.17600180187747289,0,LOW,,BOTH_SHOW_LOW_RISK_SIGNALS,
+http://192.168.1.10/login,phishing,1.0,0.17600180187747289,32,MODERATE,"IP_ADDRESS_HOST, NO_HTTPS, SUSPICIOUS_KEYWORDS",MIXED_OR_INCONCLUSIVE,
+https://example.com/login,phishing,1.0,0.17600180187747289,4,LOW,SUSPICIOUS_KEYWORDS,MIXED_OR_INCONCLUSIVE,
+https://bit.ly/example,phishing,1.0,0.17600180187747289,12,LOW,URL_SHORTENER,MIXED_OR_INCONCLUSIVE,
+https://example.com/download.exe,phishing,1.0,0.17600180187747289,12,LOW,SUSPICIOUS_FILE_EXTENSION,MIXED_OR_INCONCLUSIVE,
+https://example.com/%2F%2Fredirect,phishing,1.0,0.17600180187747289,5,LOW,ENCODED_CHARACTERS,MIXED_OR_INCONCLUSIVE,
