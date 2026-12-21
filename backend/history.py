@@ -28,7 +28,7 @@ def serialize_scan(scan):
 def get_history(
     scan_type: str = Query(
         default=None,
-        description="Filter by SMS or URL"
+        description="Filter by SMS, URL, or COMBINED"
     ),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -39,10 +39,10 @@ def get_history(
     if scan_type:
         scan_type = scan_type.upper()
 
-        if scan_type not in ["SMS", "URL"]:
+        if scan_type not in ["SMS", "URL", "COMBINED"]:
             raise HTTPException(
                 status_code=400,
-                detail="scan_type must be SMS or URL"
+                detail="scan_type must be SMS, URL, or COMBINED"
             )
 
         query = query.filter(

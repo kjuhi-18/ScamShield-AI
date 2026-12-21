@@ -13,13 +13,25 @@ from src.text_detection.schemas import (
     TextPredictionRequest,
     TextPredictionResponse
 )
+from src.text_detection.combined_schemas import (
+    CombinedScanRequest,
+    CombinedScanResponse
+)
+from src.risk_engine.combined_scanner import scan_combined_message
+from src.url_detection.threat_intel import check_url_threat_intel
 from backend.history import router as history_router
 from backend.config import settings
 from src.url_detection.predict import predict_url
 from src.url_detection.schemas import URLRequest, URLResponse
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from src.risk_engine.investigation_schemas import (
+    URLInvestigationRequest
+)
 
+from src.risk_engine.investigation_orchestrator import (
+    investigate_url
+)
 from backend.database import get_db
 from backend.models import ScanHistory
 
@@ -200,6 +212,7 @@ def predict_text(
             detail="SMS prediction failed. Please try again later."
         )
 
+
 @app.post(
     "/predict/url",
     response_model=URLResponse
@@ -211,16 +224,63 @@ def predict_url_endpoint(
     db: Session = Depends(get_db)
 ):
     try:
+        # 1. Run the existing Random Forest model unchanged.
         result = predict_url(body.url)
 
-        response = URLResponse(**result)
+        # 2. Check PostgreSQL threat intelligence.
+        intel = check_url_threat_intel(db, body.url)
 
+        # 3. Preserve the original ML prediction.
+        model_prediction = result["prediction"]
+
+        # 4. Apply only verified exact-match overrides.
+        final_prediction = model_prediction
+        matched_threat_type = None
+
+        if intel["confirmed_match"]:
+            matched_threat_type = next(
+                (
+                    item["threat_type"]
+                    for item in intel["exact_sources"]
+                    if item["verified"]
+                ),
+                None
+            )
+
+            if matched_threat_type == "phishing":
+                final_prediction = "phishing"
+
+            else:
+                # URLhaus malware indicators are not phishing labels.
+                final_prediction = "malicious"
+
+        # Domain-only matches and unverified exact matches
+        # remain additional evidence, not automatic verdicts.
+        response_data = {
+            **result,
+            "prediction": final_prediction,
+            "threat_intel_verdict": intel["verdict"],
+            "threat_intel_status": intel["status"],
+            "threat_type": matched_threat_type,
+            "threat_intel_sources": (
+                intel["exact_sources"]
+                if intel["exact_match"]
+                else intel["domain_sources"]
+            ),
+            "exact_match": intel["exact_match"],
+            "confirmed_match": intel["confirmed_match"],
+            "domain_match_count": intel["domain_match_count"]
+        }
+
+        response = URLResponse(**response_data)
+
+        # 5. Save the final verdict and original RF score.
         save_scan(
             db=db,
             scan_type="URL",
             input_text=body.url,
             prediction=response.prediction,
-            model="url_random_forest",
+            model="url_random_forest+threat_intel",
             score=response.phishing_probability,
             score_type="phishing_probability",
             threshold=response.threshold
@@ -241,6 +301,131 @@ def predict_url_endpoint(
             status_code=500,
             detail="URL prediction failed. Please try again later."
         )
+
+
+@app.post(
+    "/predict/combined",
+    response_model=CombinedScanResponse
+)
+@limiter.limit(settings.rate_limit)
+def predict_combined(
+    request: Request,
+    body: CombinedScanRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Analyse a complete SMS, email, or message together with
+    every URL extracted from it. Existing ML models remain unchanged.
+    """
+    try:
+        result = scan_combined_message(
+            db=db,
+            message=body.message,
+            model=body.model
+        )
+
+        response = CombinedScanResponse(**result)
+
+        # The overall risk is rule-based, not a calibrated probability.
+        # Therefore, no numeric score or threshold is stored for this scan.
+        save_scan(
+            db=db,
+            scan_type="COMBINED",
+            input_text=body.message,
+            prediction=response.overall_verdict,
+            model=f"{response.text_analysis.model}+url_random_forest+threat_intel",
+            score=None,
+            score_type=None,
+            threshold=None
+        )
+
+        return response
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+        logger.exception("Combined scan failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Combined scan failed. Please try again later."
+        )
+
+
+@app.post("/investigate/url")
+@limiter.limit(settings.rate_limit)
+def investigate_url_endpoint(
+    request: Request,
+    body: URLInvestigationRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Run a multi-tool URL investigation.
+
+    Uses the existing URL model, threat intelligence,
+    structural inspection, and evidence reconciliation.
+
+    Does not visit or download website content.
+    """
+
+    try:
+        result = investigate_url(
+            db=db,
+            url=body.url
+        )
+
+        assessment = result["assessment"]
+        model_result = result.get("model_analysis") or {}
+        exec_summary = result.get("execution_summary") or {}
+        logger.info(
+            "URL investigation finished: status=%s stop_reason=%s planner=%s duration_ms=%s ok=%s fail=%s verdict=%s",
+            result.get("investigation_status"),
+            result.get("stop_reason"),
+            result.get("planner_mode"),
+            result.get("duration_ms"),
+            exec_summary.get("successful_tool_count"),
+            exec_summary.get("failed_tool_count"),
+            assessment.get("verdict"),
+        )
+
+        # Store the investigation in existing URL history.
+        # The model probability remains separate from the
+        # categorical investigation verdict.
+        save_scan(
+            db=db,
+            scan_type="URL",
+            input_text=body.url,
+            prediction=assessment["verdict"],
+            model="url_rf+threat_intel+investigation",
+            score=model_result.get("phishing_probability"),
+            score_type=(
+                "phishing_probability"
+                if model_result.get("phishing_probability") is not None
+                else None
+            ),
+            threshold=model_result.get("threshold")
+        )
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+        logger.exception("URL investigation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="URL investigation failed. Please try again later."
+        )
+
 app.include_router(history_router)
 
 def save_scan(

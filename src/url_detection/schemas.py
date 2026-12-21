@@ -23,12 +23,16 @@ class URLRequest(BaseModel):
             parsed = urlsplit(value)
 
             if parsed.scheme.lower() not in ("http", "https"):
-                raise ValueError("URL must start with http:// or https://.")
+                raise ValueError(
+                    "URL must start with http:// or https://."
+                )
 
             if not parsed.hostname:
-                raise ValueError("URL must contain a valid hostname.")
+                raise ValueError(
+                    "URL must contain a valid hostname."
+                )
 
-            # Validate the port if one is supplied.
+            # Validate the port if supplied.
             _ = parsed.port
 
         except ValueError as error:
@@ -42,3 +46,12 @@ class URLResponse(BaseModel):
     prediction: str
     phishing_probability: float
     threshold: float
+
+    # Threat intelligence evidence
+    threat_intel_verdict: str = "not_checked"
+    threat_intel_status: str = "not_checked"
+    threat_type: str | None = None
+    threat_intel_sources: list[dict] = Field(default_factory=list)
+    exact_match: bool = False
+    confirmed_match: bool = False
+    domain_match_count: int = 0

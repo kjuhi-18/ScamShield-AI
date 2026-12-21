@@ -11,6 +11,35 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/motion.css">
+
+    <style>
+        .combined-scanner textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+        .combined-formrow { align-items: center; gap: 16px; }
+        .combined-report { display: grid; gap: 16px; margin-top: 14px; }
+        .combined-summary { padding: 18px; border: 1px solid rgba(168,240,120,.25); border-radius: 14px; background: rgba(168,240,120,.045); }
+        .combined-summary.high { border-color: rgba(239,105,105,.55); }
+        .combined-summary.moderate { border-color: rgba(212,155,94,.55); }
+        .combined-summary.low { border-color: rgba(168,240,120,.35); }
+        .combined-summary.inconclusive { border-color: rgba(160,170,180,.4); }
+        .combined-summary .risk-label { font: 700 12px "DM Mono", monospace; letter-spacing: .12em; opacity: .75; }
+        .combined-summary h3 { margin: 8px 0; font-size: 25px; }
+        .combined-summary p { margin: 6px 0 0; opacity: .82; }
+        .combined-section { padding: 16px; border: 1px solid rgba(160,180,160,.16); border-radius: 12px; background: rgba(255,255,255,.018); }
+        .combined-section h3 { margin: 0 0 12px; font-size: 16px; }
+        .combined-section ul { margin: 8px 0 0; padding-left: 20px; }
+        .combined-section li { margin: 6px 0; line-height: 1.5; }
+        .combined-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 10px; margin-top: 14px; }
+        .combined-metric { padding: 11px; border-radius: 9px; background: rgba(255,255,255,.04); }
+        .combined-metric small { display: block; opacity: .65; font-size: 10px; letter-spacing: .08em; }
+        .combined-metric b { display: block; margin-top: 5px; overflow-wrap: anywhere; }
+        .combined-url { padding: 13px; margin-top: 10px; border-radius: 10px; border: 1px solid rgba(160,180,160,.18); }
+        .combined-url .url-value { overflow-wrap: anywhere; font-family: "DM Mono", monospace; font-size: 12px; }
+        .combined-url .url-verdict { margin: 8px 0; font-weight: 800; }
+        .combined-muted { opacity: .68; font-size: 12px; line-height: 1.5; }
+        .combined-tag { display: inline-block; margin: 4px 5px 0 0; padding: 4px 7px; border-radius: 5px; background: rgba(255,255,255,.07); font: 10px "DM Mono", monospace; }
+        @media (max-width: 650px) { .combined-formrow { align-items: stretch; flex-direction: column; } .combined-formrow button { width: 100%; } }
+    </style>
+
 </head>
 
 <body>
@@ -40,9 +69,9 @@
         </section>
         <section class="stats">
             <article><small>Total scans</small><b id="total">0</b><em>Session activity</em></article>
-            <article><small>Threats detected</small><b id="threats">0</b><em>Flagged by models</em></article>
+            <article><small>Threats detected</small><b id="threats">0</b><em>Flagged by detection systems</em></article>
             <article><small>Safe results</small><b id="safe">0</b><em>Classified as safe</em></article>
-            <article><small>Detection channels</small><b>02</b><em class="green">SMS + URL analysis</em></article>
+            <article><small>Detection channels</small><b>03</b><em class="green">SMS + URL + Combined</em></article>
         </section>
         <section class="grid">
             <article class="panel">
@@ -79,42 +108,53 @@
                 <div class="channel-legend">
                     <span>
                         <i class="legend-dot url-dot"></i>
-                        URL phishing: <b id="urlThreatCount">0</b>
+                        URL threats: <b id="urlThreatCount">0</b>
                     </span>
                     <span>
                         <i class="legend-dot sms-dot"></i>
                         SMS spam: <b id="smsThreatCount">0</b>
                     </span>
+                    <span><i class="legend-dot" style="background:#8e9cff"></i> Combined: <b id="combinedThreatCount">0</b></span>
                 </div>
-                <p class="note">Distribution of threats detected by each model.</p>
-
-                <div class="channel-legend"><span>🟩 URL phishing</span><span>🟧 SMS spam</span></div>
-                <p class="note">Channel mix will populate from actual scans.</p>
+                <p class="note">Threats grouped by URL, SMS, and combined detection.</p>
             </article>
         </section>
         <section class="panel quick">
             <div class="panel-head">
                 <div>
                     <h2>Quick actions</h2>
-                    <p>Start an analysis with either detection model.</p>
+                    <p>Choose an individual detector or analyse a complete message.</p>
                 </div>
             </div>
             <div class="quick-links"><a href="#url-scanner"><b>⌁</b><span>Inspect a URL<small>Check a link for phishing
                             indicators.</small></span>↗</a><a href="#sms-scanner"><b>✉</b><span>Analyse an
-                        SMS<small>Screen a message for spam patterns.</small></span>↗</a></div>
+                        SMS<small>Screen a message for spam patterns.</small></span>↗</a><a href="#combined-scanner"><b>✧</b><span>Smart scan a message<small>Analyse message text and every extracted URL together.</small></span>↗</a></div>
         </section>
         <section class="panel scanner" id="url-scanner">
             <div class="panel-head">
                 <div><label>URL INTELLIGENCE</label>
-                    <h2>Phishing URL scanner</h2>
-                    <p>Submit a link to estimate its phishing risk.</p>
-                </div><small>RANDOM FOREST MODEL</small>
+                    <h2>URL threat scanner</h2>
+                    <p>Check a link using the Random Forest model and threat-intelligence feeds.</p>
+                </div><small>RANDOM FOREST + THREAT INTELLIGENCE</small>
             </div>
             <form id="urlForm"><label>URL TO ANALYSE</label>
                 <div class="formrow"><input id="urlInput" type="url" required
                         placeholder="https://example.com/login"><button class="cta">Analyse URL ↗</button></div>
             </form>
             <div class="output" id="urlOutput">◎ &nbsp; URL analysis results will appear here.</div>
+        </section>
+        <section class="panel scanner combined-scanner" id="url-investigator">
+            <div class="panel-head">
+                <div><label>BOUNDED AUTONOMOUS AGENT</label>
+                    <h2>Deep URL investigator</h2>
+                    <p>Runs an evidence-driven, bounded multi-tool investigation without visiting the website.</p>
+                </div><small>STRUCTURE + TI + DNS + TLS + RDAP + ML</small>
+            </div>
+            <form id="investigateForm"><label for="investigateInput">URL TO INVESTIGATE</label>
+                <div class="formrow combined-formrow"><input id="investigateInput" type="url" required
+                        placeholder="https://example.com"><button class="cta" type="submit">Investigate URL ↗</button></div>
+            </form>
+            <div class="output" id="investigateOutput" aria-live="polite">◎ &nbsp; Investigation report and decision trace will appear here.</div>
         </section>
         <section class="panel scanner" id="sms-scanner">
             <div class="panel-head">
@@ -130,6 +170,27 @@
             </form>
             <div class="output" id="smsOutput">◎ &nbsp; SMS analysis results will appear here.</div>
         </section>
+
+        <section class="panel scanner combined-scanner" id="combined-scanner">
+            <div class="panel-head">
+                <div>
+                    <label>UNIFIED MESSAGE INTELLIGENCE</label>
+                    <h2>Combined smart scanner</h2>
+                    <p>Analyse a complete SMS, email, or message and inspect every URL it contains.</p>
+                </div>
+                <small>TEXT MODEL + URL RANDOM FOREST + THREAT INTELLIGENCE</small>
+            </div>
+            <form id="combinedForm">
+                <label for="combinedInput">MESSAGE / EMAIL CONTENT</label>
+                <textarea id="combinedInput" rows="5" maxlength="30000" required
+                    placeholder="Paste the complete message or email you want to inspect..."></textarea>
+                <div class="formrow combined-formrow">
+                    <small>Up to 30,000 characters. Avoid including OTPs, passwords, or private information.</small>
+                    <button class="cta" type="submit">Run smart scan ↗</button>
+                </div>
+            </form>
+            <div class="output" id="combinedOutput" aria-live="polite">✧ &nbsp; Combined scan results will appear here.</div>
+        </section>
         <section class="panel history" id="activity">
             <div class="panel-head">
                 <div>
@@ -144,6 +205,7 @@
                     <option value="all">All types</option>
                     <option value="URL">URL scans</option>
                     <option value="SMS">SMS scans</option>
+                    <option value="COMBINED">Combined scans</option>
                 </select>
 
                 <select id="resultFilter">
