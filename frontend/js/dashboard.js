@@ -1,6 +1,29 @@
 const API = "http://127.0.0.1:8000";
+const AUTH_TOKEN = sessionStorage.getItem("scamshield_access_token");
+if (!AUTH_TOKEN) window.location.replace("auth.html");
+
+async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${AUTH_TOKEN}`);
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) {
+        sessionStorage.removeItem("scamshield_access_token");
+        sessionStorage.removeItem("scamshield_user");
+        window.location.replace("auth.html");
+        throw new Error("Your session expired. Please sign in again.");
+    }
+    return response;
+}
+
 let records = [];
 let selectedScanId = null;
+try {
+    const sessionUser = JSON.parse(sessionStorage.getItem("scamshield_user") || "null");
+    if (sessionUser?.role === "admin") {
+        const adminLink = document.getElementById("adminLink");
+        if (adminLink) adminLink.style.display = "inline-flex";
+    }
+} catch (_) { /* Ignore malformed cached profile; API remains authoritative. */ }
 
 document.getElementById("date").textContent =
     new Date().toLocaleDateString(undefined, {
@@ -49,7 +72,7 @@ function normalizeRecord(record) {
 }
 
 async function loadHistory() {
-    const response = await fetch(`${API}/history?limit=200&offset=0`);
+    const response = await apiFetch(`${API}/history?limit=200&offset=0`);
     const data = await response.json();
 
     if (!response.ok) {
@@ -441,7 +464,7 @@ async function connect(
         );
 
         try {
-            const response = await fetch(API + path, {
+            const response = await apiFetch(API + path, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -685,7 +708,7 @@ if (combinedForm) {
         );
 
         try {
-            const response = await fetch(`${API}/predict/combined`, {
+            const response = await apiFetch(`${API}/predict/combined`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -748,7 +771,7 @@ document.getElementById("clear").onclick = async () => {
     try {
         const results = await Promise.all(
             records.map(record =>
-                fetch(
+                apiFetch(
                     `${API}/history/${encodeURIComponent(record.id)}`,
                     { method: "DELETE" }
                 )
@@ -883,7 +906,7 @@ document.getElementById("deleteScan").onclick = async () => {
     }
 
     try {
-        const response = await fetch(
+        const response = await apiFetch(
             `${API}/history/${encodeURIComponent(selectedScanId)}`,
             { method: "DELETE" }
         );
@@ -1013,7 +1036,7 @@ if (investigateForm) {
         output("investigateOutput", "Running bounded autonomous investigation (no website content fetched)...", "");
 
         try {
-            const response = await fetch(`${API}/investigate/url`, {
+            const response = await apiFetch(`${API}/investigate/url`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url })
@@ -1029,5 +1052,14 @@ if (investigateForm) {
         } finally {
             submitBtn.disabled = false;
         }
+    });
+}
+
+const logoutButton = document.getElementById("logoutButton");
+if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+        sessionStorage.removeItem("scamshield_access_token");
+        sessionStorage.removeItem("scamshield_user");
+        window.location.replace("auth.html");
     });
 }

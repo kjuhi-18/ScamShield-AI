@@ -40,6 +40,11 @@
         @media (max-width: 650px) { .combined-formrow { align-items: stretch; flex-direction: column; } .combined-formrow button { width: 100%; } }
     </style>
 
+<style>
+.topbar-account{display:flex;align-items:center;gap:14px}
+.logout-button{background:transparent;border:1px solid rgba(168,240,120,.35);color:#a8f078;padding:9px 13px;border-radius:7px;cursor:pointer;font:inherit;font-size:12px}
+.logout-button:hover{background:rgba(168,240,120,.09)}
+</style>
 </head>
 
 <body>
@@ -59,7 +64,7 @@
     </aside>
     <main class="main" id="overview">
         <header class="topbar"><button id="menu">☰</button>
-            <div>Workspace <span>/</span> <b>Overview</b></div><small id="date"></small>
+            <div>Workspace <span>/</span> <b>Overview</b></div><div class="topbar-account"><a id="adminLink" class="logout-button" href="admin.html" style="display:none">Admin</a><small id="date"></small><button id="logoutButton" class="logout-button" type="button">Log out ↗</button></div>
         </header>
         <section class="welcome">
             <div><label>● &nbsp; SECURITY OVERVIEW</label>

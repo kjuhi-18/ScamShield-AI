@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0a"><title>Sign in | ScamShield AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:28px 18px}.auth-card{width:min(100%,460px);background:#101613;border:1px solid #26332b;border-radius:16px;padding:34px;box-shadow:0 24px 80px #0008}.auth-brand{display:block;margin-bottom:30px;color:#eef5ed;text-decoration:none;font-weight:800;letter-spacing:.08em}.auth-brand b{color:#a8f078;font-size:25px}.auth-card h1{font-size:28px;margin:0 0 8px}.auth-muted{color:#91a095;font-size:13px;margin:0 0 24px}.auth-tabs{display:flex;gap:8px;margin-bottom:22px}.auth-tabs button{flex:1;padding:11px;border:1px solid #304036;background:transparent;color:#aebbb1;border-radius:8px;cursor:pointer}.auth-tabs button.active{background:#a8f078;color:#101710;border-color:#a8f078;font-weight:800}.auth-form label{display:block;color:#aebbb1;font-size:10px;letter-spacing:.12em;margin:15px 0 7px}.auth-form input{width:100%;padding:13px 14px;border-radius:8px;border:1px solid #304036;background:#0a100c;color:#eff7ee;outline:none}.auth-form input:focus{border-color:#a8f078}.auth-submit{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:#a8f078;color:#101710;font-weight:800;cursor:pointer}.auth-submit:disabled{opacity:.6;cursor:wait}.auth-message{min-height:20px;margin-top:14px;color:#ff9b91;font-size:12px}.auth-foot{color:#849187;font-size:11px;text-align:center;margin-top:22px}.hidden{display:none!important}
+</style></head>
+<body><div class="glow glow-a"></div><div class="glow glow-b"></div>
+<main class="auth-wrap"><section class="auth-card">
+<a class="auth-brand" href="index.html"><b>S·</b> SCAMSHIELD <span style="color:#a8f078">AI</span></a>
+<h1>Secure your workspace.</h1><p class="auth-muted">Sign in to access your scans and investigation history.</p>
+<div class="auth-tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
+<form id="authForm" class="auth-form">
+<div id="nameField" class="hidden"><label for="displayName">DISPLAY NAME</label><input id="displayName" minlength="2" maxlength="80" autocomplete="name" placeholder="Your name"></div>
+<label for="email">EMAIL ADDRESS</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+<label for="password">PASSWORD</label><input id="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password" placeholder="At least 10 characters">
+<button id="submitButton" class="auth-submit" type="submit">Sign in ↗</button><div id="authMessage" class="auth-message" role="status"></div>
+</form><div class="auth-foot">Think before you click. Verify before you trust.</div>
+</section></main><script src="js/auth.js"></script></body></html>

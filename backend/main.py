@@ -33,7 +33,9 @@ from src.risk_engine.investigation_orchestrator import (
     investigate_url
 )
 from backend.database import get_db
-from backend.models import ScanHistory
+from backend.models import ScanHistory, User
+from backend.auth import get_current_user
+from backend.auth_routes import router as auth_router, admin_router
 
 # Logging configuration
 logging.basicConfig(level=logging.INFO)
@@ -56,8 +58,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -168,7 +170,8 @@ def health():
 def predict_text(
     request: Request,
     body: TextPredictionRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     try:
         result = predict_spam(
@@ -188,6 +191,7 @@ def predict_text(
 
         save_scan(
             db=db,
+            user_id=user.id,
             scan_type="SMS",
             input_text=body.message,
             prediction=response.prediction,
@@ -221,7 +225,8 @@ def predict_text(
 def predict_url_endpoint(
     request: Request,
     body: URLRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     try:
         # 1. Run the existing Random Forest model unchanged.
@@ -277,6 +282,7 @@ def predict_url_endpoint(
         # 5. Save the final verdict and original RF score.
         save_scan(
             db=db,
+            user_id=user.id,
             scan_type="URL",
             input_text=body.url,
             prediction=response.prediction,
@@ -311,7 +317,8 @@ def predict_url_endpoint(
 def predict_combined(
     request: Request,
     body: CombinedScanRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     """
     Analyse a complete SMS, email, or message together with
@@ -330,6 +337,7 @@ def predict_combined(
         # Therefore, no numeric score or threshold is stored for this scan.
         save_scan(
             db=db,
+            user_id=user.id,
             scan_type="COMBINED",
             input_text=body.message,
             prediction=response.overall_verdict,
@@ -361,7 +369,8 @@ def predict_combined(
 def investigate_url_endpoint(
     request: Request,
     body: URLInvestigationRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     """
     Run a multi-tool URL investigation.
@@ -397,6 +406,7 @@ def investigate_url_endpoint(
         # categorical investigation verdict.
         save_scan(
             db=db,
+            user_id=user.id,
             scan_type="URL",
             input_text=body.url,
             prediction=assessment["verdict"],
@@ -426,10 +436,13 @@ def investigate_url_endpoint(
             detail="URL investigation failed. Please try again later."
         )
 
+app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(history_router)
 
 def save_scan(
     db: Session,
+    user_id: int,
     scan_type: str,
     input_text: str,
     prediction: str,
@@ -446,7 +459,8 @@ def save_scan(
             model=model,
             score=score,
             score_type=score_type,
-            threshold=threshold
+            threshold=threshold,
+            user_id=user_id
         )
 
         db.add(record)

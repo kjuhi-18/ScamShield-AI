@@ -31,9 +31,20 @@ form.addEventListener("submit", async event => {
   result.textContent = "Sending input to ScamShield AI…";
   const endpoint = mode === "url" ? "/predict/url" : "/predict/text";
   const payload = mode === "url" ? {url: value} : {message: value};
+  const token = sessionStorage.getItem("scamshield_access_token");
+  if (!token) {
+    result.className = "result error";
+    result.textContent = "Sign in to run scans. Opening secure sign-in…";
+    window.setTimeout(() => window.location.href = "auth.html", 500);
+    button.disabled = false;
+    button.textContent = "Analyse ↗";
+    return;
+  }
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
+      body: JSON.stringify(payload)
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Scan failed.");

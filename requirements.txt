@@ -1,0 +1,25 @@
+# ScamShield AI runtime dependencies
+fastapi
+uvicorn[standard]
+slowapi
+pydantic
+pydantic-settings
+python-dotenv
+email-validator
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+numpy
+pandas
+scikit-learn
+imbalanced-learn
+joblib
+torch
+tensorflow
+transformers
+requests
+dnspython
+cryptography
+beautifulsoup4
+google-genai
+PyJWT>=2.8,<3
+argon2-cffi>=23.1,<26

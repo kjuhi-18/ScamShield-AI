@@ -1,4 +1,17 @@
 const API = "http://127.0.0.1:8000";
+const AUTH_TOKEN = sessionStorage.getItem("scamshield_access_token");
+if (!AUTH_TOKEN) window.location.replace("auth.html");
+async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${AUTH_TOKEN}`);
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) {
+        sessionStorage.removeItem("scamshield_access_token");
+        sessionStorage.removeItem("scamshield_user");
+        window.location.replace("auth.html");
+    }
+    return response;
+}
 let analyticsRecords = [];
 
 function normalizeAnalyticsRecord(record) {
@@ -19,7 +32,7 @@ function normalizeAnalyticsRecord(record) {
 }
 
 async function getRecords() {
-    const response = await fetch(`${API}/history?limit=200&offset=0`);
+    const response = await apiFetch(`${API}/history?limit=200&offset=0`);
     const data = await response.json();
 
     if (!response.ok) {
@@ -215,4 +228,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ?.addEventListener("click", renderAnalytics);
 
     window.addEventListener("focus", renderAnalytics);
+});
+
+const analyticsLogout = document.getElementById("analyticsLogout");
+if (analyticsLogout) analyticsLogout.addEventListener("click", () => {
+    sessionStorage.removeItem("scamshield_access_token");
+    sessionStorage.removeItem("scamshield_user");
+    window.location.replace("auth.html");
 });
