@@ -1,6 +1,5 @@
-
 from backend.database import Base, engine
-from backend.models import ScanHistory
+from backend.models import ScanHistory, ThreatIndicator
 
 print("Creating database tables...")
 
