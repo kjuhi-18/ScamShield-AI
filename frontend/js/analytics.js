@@ -42,28 +42,39 @@ async function getRecords() {
     return (data.records || []).map(normalizeAnalyticsRecord);
 }
 
-function isThreat(record) {
+function classifyVerdict(record) {
     const prediction = String(record.pred || "").toLowerCase();
-    return prediction === "phishing" || prediction === "spam";
+    if (["spam", "phishing", "malicious", "confirmed_threat"].includes(prediction)) return "threat";
+    if (["safe", "ham", "legitimate", "no_known_threat_detected", "not_listed"].includes(prediction)) return "safe";
+    return "unknown";
 }
+
+function isThreat(record) { return classifyVerdict(record) === "threat"; }
 
 function renderKPIs(records) {
     const total = records.length;
     const threats = records.filter(isThreat).length;
-    const safe = total - threats;
+    const safe = records.filter(r => classifyVerdict(r) === "safe").length;
+    const unknown = total - threats - safe;
     const rate = total ? ((threats / total) * 100).toFixed(1) : "0.0";
 
     document.getElementById("totalScans").textContent = total;
     document.getElementById("threatScans").textContent = threats;
     document.getElementById("safeScans").textContent = safe;
+    const unknownNode = document.getElementById("unknownScans");
+    if (unknownNode) unknownNode.textContent = unknown;
     document.getElementById("threatRate").textContent = `${rate}%`;
     document.getElementById("donutTotal").textContent = total;
     document.getElementById("donutSafe").textContent = safe;
     document.getElementById("donutThreat").textContent = threats;
+    const donutUnknownNode = document.getElementById("donutUnknown");
+    if (donutUnknownNode) donutUnknownNode.textContent = unknown;
 
     const safeAngle = total ? (safe / total) * 360 : 0;
+    const threatAngle = total ? (threats / total) * 360 : 0;
+    const threatEnd = safeAngle + threatAngle;
     document.getElementById("verdictDonut").style.background =
-        `conic-gradient(#83fca3 0deg ${safeAngle}deg, #ff6666 ${safeAngle}deg 360deg)`;
+        `conic-gradient(#83fca3 0deg ${safeAngle}deg, #ff6666 ${safeAngle}deg ${threatEnd}deg, #87939a ${threatEnd}deg 360deg)`;
 }
 
 function renderWeeklyChart(records) {
@@ -122,12 +133,17 @@ function renderWeeklyChart(records) {
 function renderChannels(records) {
     const urls = records.filter(r => r.type === "URL").length;
     const sms = records.filter(r => r.type === "SMS").length;
-    const total = urls + sms;
+    const combined = records.filter(r => r.type === "COMBINED").length;
+    const total = urls + sms + combined;
 
     document.getElementById("urlCount").textContent = urls;
     document.getElementById("smsCount").textContent = sms;
+    const combinedNode = document.getElementById("combinedCount");
+    if (combinedNode) combinedNode.textContent = combined;
     document.getElementById("urlBar").style.width = `${total ? urls / total * 100 : 0}%`;
     document.getElementById("smsBar").style.width = `${total ? sms / total * 100 : 0}%`;
+    const combinedBar = document.getElementById("combinedBar");
+    if (combinedBar) combinedBar.style.width = `${total ? combined / total * 100 : 0}%`;
 }
 
 function renderThreatInsights(records) {
@@ -141,7 +157,7 @@ function renderThreatInsights(records) {
     const urlRate = urlRecords.length ? urlThreats / urlRecords.length * 100 : 0;
 
     const overallRate = records.length
-        ? (smsThreats + urlThreats) / records.length * 100 : 0;
+        ? records.filter(isThreat).length / records.length * 100 : 0;
 
     document.getElementById("smsThreats").textContent = smsThreats;
     document.getElementById("urlThreats").textContent = urlThreats;
@@ -178,7 +194,7 @@ function renderRecentActivity(records) {
 
         const verdict = document.createElement("td");
         const pill = document.createElement("span");
-        pill.className = `verdict-pill ${isThreat(record) ? "threat" : "safe"}`;
+        pill.className = `verdict-pill ${classifyVerdict(record)}`;
         pill.textContent = String(record.pred).toUpperCase();
         verdict.appendChild(pill);
 

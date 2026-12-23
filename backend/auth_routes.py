@@ -85,3 +85,24 @@ def admin_overview(db: Session = Depends(get_db)):
         "total_scans": db.query(ScanHistory).count(),
         "legacy_unassigned_scans": db.query(ScanHistory).filter(ScanHistory.user_id.is_(None)).count(),
     }
+
+
+@admin_router.get("/analytics")
+def admin_analytics(db: Session = Depends(get_db)):
+    """Aggregated system-wide metrics for the administrator dashboard."""
+    from datetime import datetime, timedelta, timezone
+
+    since = datetime.now(timezone.utc) - timedelta(days=29)
+    daily = (db.query(func.date(ScanHistory.created_at), func.count(ScanHistory.id))
+             .filter(ScanHistory.created_at >= since)
+             .group_by(func.date(ScanHistory.created_at))
+             .order_by(func.date(ScanHistory.created_at)).all())
+    by_type = (db.query(ScanHistory.scan_type, func.count(ScanHistory.id))
+               .group_by(ScanHistory.scan_type).all())
+    by_verdict = (db.query(ScanHistory.prediction, func.count(ScanHistory.id))
+                  .group_by(ScanHistory.prediction).all())
+    return {
+        "daily": [{"date": day.isoformat(), "count": count} for day, count in daily],
+        "scan_types": [{"scan_type": str(name), "count": count} for name, count in by_type],
+        "verdicts": [{"verdict": str(name), "count": count} for name, count in by_verdict],
+    }

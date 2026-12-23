@@ -20,6 +20,17 @@ async function loadAdmin() {
     document.getElementById("usersCount").textContent = overview.users;
     document.getElementById("activeCount").textContent = overview.active_users;
     document.getElementById("scansCount").textContent = overview.total_scans;
+    const analyticsResponse = await adminFetch(`${API}/admin/analytics`);
+    const analytics = await analyticsResponse.json();
+    if (!analyticsResponse.ok) throw new Error(analytics.detail || "Could not load system analytics.");
+    const typeSummary = (analytics.scan_types || []).map(x => `${escapeHtml(x.scan_type)}: ${Number(x.count)}`).join(" · ") || "No scans yet";
+    const verdictSummary = (analytics.verdicts || []).map(x => `${escapeHtml(x.verdict)}: ${Number(x.count)}`).join(" · ") || "No verdicts yet";
+    document.getElementById("adminAnalytics").innerHTML = `
+      <article class="admin-kpi"><small>SCAN TYPES</small><b style="font-size:14px;line-height:1.7">${typeSummary}</b></article>
+      <article class="admin-kpi"><small>VERDICT DISTRIBUTION</small><b style="font-size:14px;line-height:1.7">${verdictSummary}</b></article>
+      <article class="admin-kpi"><small>DAILY ACTIVITY POINTS</small><b>${(analytics.daily || []).length}</b></article>`;
+    document.getElementById("adminAnalyticsMessage").textContent = "Aggregated across all accounts. Individual scan content remains protected by role-based access.";
+
     const usersResponse = await adminFetch(`${API}/admin/users`);
     const data = await usersResponse.json();
     if (!usersResponse.ok) throw new Error(data.detail || "Could not load users.");

@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Boolean, Column, DateTime, Float, ForeignKey, Index, Integer,
+    Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, JSON,
     String, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import relationship
@@ -32,6 +32,7 @@ class ScanHistory(Base):
     score = Column(Float, nullable=True)
     score_type = Column(String(50), nullable=True)
     threshold = Column(Float, nullable=True)
+    report_data = Column(JSON, nullable=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
 

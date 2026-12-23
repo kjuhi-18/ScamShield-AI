@@ -1,5 +1,6 @@
 
 import logging
+import json
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -36,6 +37,7 @@ from backend.database import get_db
 from backend.models import ScanHistory, User
 from backend.auth import get_current_user
 from backend.auth_routes import router as auth_router, admin_router
+from backend.reports import router as reports_router
 
 # Logging configuration
 logging.basicConfig(level=logging.INFO)
@@ -197,7 +199,8 @@ def predict_text(
             prediction=response.prediction,
             model=response.model,
             score=score,
-            score_type=score_type if score is not None else None
+            score_type=score_type if score is not None else None,
+            report_data=response.model_dump()
         )
 
         return response
@@ -289,7 +292,8 @@ def predict_url_endpoint(
             model="url_random_forest+threat_intel",
             score=response.phishing_probability,
             score_type="phishing_probability",
-            threshold=response.threshold
+            threshold=response.threshold,
+            report_data=response.model_dump()
         )
 
         return response
@@ -344,7 +348,8 @@ def predict_combined(
             model=f"{response.text_analysis.model}+url_random_forest+threat_intel",
             score=None,
             score_type=None,
-            threshold=None
+            threshold=None,
+            report_data=response.model_dump()
         )
 
         return response
@@ -417,7 +422,8 @@ def investigate_url_endpoint(
                 if model_result.get("phishing_probability") is not None
                 else None
             ),
-            threshold=model_result.get("threshold")
+            threshold=model_result.get("threshold"),
+            report_data=result
         )
 
         return result
@@ -439,6 +445,7 @@ def investigate_url_endpoint(
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(history_router)
+app.include_router(reports_router)
 
 def save_scan(
     db: Session,
@@ -449,9 +456,12 @@ def save_scan(
     model: str = None,
     score: float = None,
     score_type: str = None,
-    threshold: float = None
+    threshold: float = None,
+    report_data: dict = None
 ):
     try:
+        # Keep JSONB payloads portable even if a tool returns datetime-like values.
+        safe_report_data = json.loads(json.dumps(report_data, default=str)) if report_data is not None else None
         record = ScanHistory(
             scan_type=scan_type,
             input_text=input_text,
@@ -460,6 +470,7 @@ def save_scan(
             score=score,
             score_type=score_type,
             threshold=threshold,
+            report_data=safe_report_data,
             user_id=user_id
         )
 

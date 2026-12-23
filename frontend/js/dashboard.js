@@ -89,7 +89,12 @@ function showResult(id, data, type) {
     const element = document.getElementById(id);
     const prediction = String(data.prediction || "unknown");
 
-    const threat = /spam|phishing|malicious/i.test(prediction);
+    const lowerPrediction = prediction.toLowerCase();
+    const classification = ["spam", "phishing", "malicious", "confirmed_threat"].includes(lowerPrediction)
+        ? "threat"
+        : ["safe", "ham", "legitimate", "no_known_threat_detected", "not_listed"].includes(lowerPrediction)
+            ? "safe" : "review";
+    const threat = classification === "threat";
 
     let score = null;
     let scoreLabel = "";
@@ -223,19 +228,22 @@ function showResult(id, data, type) {
             "No exact threat-intelligence match was found; " +
             "review the model result as well. " +
             "An unlisted URL is not automatically safe.";
+    } else if (classification === "safe") {
+        description =
+            "The available checks did not identify a known threat. This is not a guarantee of safety.";
     } else {
         description =
-            "No threat classification was returned for this input.";
+            "The result is inconclusive or requires additional review. Do not treat it as confirmed safe.";
     }
 
     element.className =
-        "output result-card " + (threat ? "threat" : "safe");
+        "output result-card " + (classification === "threat" ? "threat" : classification === "review" ? "review" : "safe");
 
     element.innerHTML = `
       <div class="result-heading">
         <div class="verdict">${safe(prediction.toUpperCase())}</div>
         <span class="result-status">
-            ${threat ? "THREAT DETECTED" : "NO THREAT DETECTED"}
+            ${classification === "threat" ? "THREAT DETECTED" : classification === "safe" ? "NO KNOWN THREAT" : "REVIEW REQUIRED"}
         </span>
       </div>
 
@@ -258,15 +266,20 @@ function showResult(id, data, type) {
     });
 }
 
+function classifyRecord(record) {
+    const verdict = String(record.pred || "unknown").toLowerCase();
+    if (["spam", "phishing", "malicious", "confirmed_threat"].includes(verdict)) return "threat";
+    if (["safe", "ham", "legitimate", "no_known_threat_detected", "not_listed"].includes(verdict)) return "safe";
+    return "review";
+}
+
 function isThreat(record) {
-    return /spam|phishing|malicious|suspicious|confirmed_threat/i.test(
-        String(record.pred)
-    );
+    return classifyRecord(record) === "threat";
 }
 
 function render() {
-    const threats = records.filter(isThreat);
-    const safeRecords = records.filter(x => !isThreat(x));
+    const threats = records.filter(x => classifyRecord(x) === "threat");
+    const safeRecords = records.filter(x => classifyRecord(x) === "safe");
 
     document.getElementById("total").textContent = records.length;
     document.getElementById("threats").textContent = threats.length;
@@ -295,12 +308,13 @@ function renderHistory() {
         const matchesType =
             type === "all" || record.type === type;
 
-        const threat = isThreat(record);
+        const classification = classifyRecord(record);
 
         const matchesResult =
             result === "all" ||
-            (result === "threat" && threat) ||
-            (result === "safe" && !threat);
+            (result === "threat" && classification === "threat") ||
+            (result === "safe" && classification === "safe") ||
+            (result === "review" && classification === "review");
 
         return matchesSearch && matchesType && matchesResult;
     });
@@ -319,9 +333,10 @@ function renderHistory() {
                 <td>${safe(record.pred.toUpperCase())}</td>
                 <td>${safe(record.risk)}</td>
                 <td>${safe(record.time)}</td>
+                <td><button class="report-download-btn" type="button" data-download-scan-id="${safe(record.id)}" aria-label="Download PDF report for scan ${safe(record.id)}">Download PDF</button></td>
             </tr>
         `).join("")
-        : `<tr><td colspan="5">No matching scans found.</td></tr>`;
+        : `<tr><td colspan="6">No matching scans found.</td></tr>`;
 }
 
 function renderActivityChart() {
@@ -837,14 +852,15 @@ function openScanModal(id) {
 
     selectedScanId = String(id);
 
-    const threat = isThreat(record);
+    const classification = classifyRecord(record);
+    const statusLabel = classification === "threat" ? "THREAT DETECTED" :
+        classification === "safe" ? "SAFE RESULT" : "REVIEW REQUIRED";
 
     document.getElementById("modalVerdict").textContent =
-        record.pred.toUpperCase() +
-        (threat ? " · THREAT DETECTED" : " · SAFE RESULT");
+        record.pred.toUpperCase() + ` · ${statusLabel}`;
 
     document.getElementById("modalVerdict").className =
-        "modal-verdict" + (threat ? " threat" : "");
+        "modal-verdict" + (classification === "threat" ? " threat" : classification === "review" ? " review" : "");
 
     document.getElementById("modalInput").textContent =
         record.input;
@@ -872,11 +888,15 @@ function openScanModal(id) {
 document.getElementById("history").addEventListener(
     "click",
     event => {
-        const row = event.target.closest("tr[data-scan-id]");
-
-        if (row) {
-            openScanModal(row.dataset.scanId);
+        const downloadButton = event.target.closest("[data-download-scan-id]");
+        if (downloadButton) {
+            event.stopPropagation();
+            downloadScanReport(downloadButton.dataset.downloadScanId, downloadButton);
+            return;
         }
+
+        const row = event.target.closest("tr[data-scan-id]");
+        if (row) openScanModal(row.dataset.scanId);
     }
 );
 
@@ -1061,5 +1081,47 @@ if (logoutButton) {
         sessionStorage.removeItem("scamshield_access_token");
         sessionStorage.removeItem("scamshield_user");
         window.location.replace("auth.html");
+    });
+}
+
+
+// Download a server-generated PDF report using the authenticated session.
+async function downloadScanReport(scanId, button = null) {
+    if (!scanId) return;
+    if (button) button.disabled = true;
+
+    const modalButton = document.getElementById("downloadScanReport");
+    if (modalButton) modalButton.disabled = true;
+
+    try {
+        const response = await apiFetch(
+            `${API}/reports/scans/${encodeURIComponent(scanId)}.pdf`
+        );
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.detail || "Could not generate PDF report.");
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `scamshield-scan-${scanId}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+        alert(error.message || "Could not download the PDF report.");
+    } finally {
+        if (button) button.disabled = false;
+        if (modalButton) modalButton.disabled = false;
+    }
+}
+
+const downloadReportButton = document.getElementById("downloadScanReport");
+if (downloadReportButton) {
+    downloadReportButton.addEventListener("click", () => {
+        if (selectedScanId) downloadScanReport(selectedScanId, downloadReportButton);
     });
 }

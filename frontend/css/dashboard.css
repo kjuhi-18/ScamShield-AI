@@ -1093,3 +1093,27 @@ footer span {
     .scan-modal { padding: 17px; }
     .detail-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Compact PDF action in each scan-history row. */
+.report-download-btn {
+    border: 1px solid #a8f07866;
+    border-radius: 5px;
+    background: #a8f07812;
+    color: #b8f58d;
+    padding: 7px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.report-download-btn:hover {
+    background: #a8f07824;
+}
+
+.report-download-btn:disabled,
+#downloadScanReport:disabled {
+    opacity: .55;
+    cursor: wait;
+}

@@ -216,7 +216,8 @@
                 <select id="resultFilter">
                     <option value="all">All results</option>
                     <option value="threat">Threats only</option>
-                    <option value="safe">Safe only</option>
+                    <option value="safe">Confirmed safe only</option>
+                    <option value="review">Needs review / inconclusive</option>
                 </select>
             </div>
             <div class="tablewrap">
@@ -228,11 +229,12 @@
                             <th>RESULT</th>
                             <th>RISK</th>
                             <th>TIME</th>
+                            <th>REPORT</th>
                         </tr>
                     </thead>
                     <tbody id="history">
                         <tr>
-                            <td colspan="5">No scans yet. Run an analysis to see activity here.</td>
+                            <td colspan="6">No scans yet. Run an analysis to see activity here.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -279,6 +281,7 @@
                 </div>
 
                 <div class="modal-actions">
+                    <button id="downloadScanReport" class="cta" type="button">Download PDF report</button>
                     <button id="deleteScan" class="delete-btn">
                         Delete scan
                     </button>
