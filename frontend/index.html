@@ -32,10 +32,10 @@
                 <h1>Stay one step<br>ahead of <span>the scam.</span></h1>
                 <p class="lead">A smarter security layer that analyses suspicious messages and URLs to help you spot
                     digital threats before they reach you.</p>
-                <div class="actions"><a class="btn primary" href="#scanner">Scan something ↗</a><a class="btn quiet"
+                <div class="actions"><a class="btn primary" href="auth.html">Sign in to scan ↗</a><a class="btn quiet"
                         href="#how">Explore the platform →</a></div>
                 <div class="proof"><b>✳</b>
-                    <div><strong>Two detection layers.</strong><small>One safer digital experience.</small></div>
+                    <div><strong>Three simple scan options.</strong><small>One clear security experience.</small></div>
                 </div>
             </div>
             <div class="visual">
@@ -48,7 +48,7 @@
                     <div class="beam"></div>
                     <div class="shield-foot">SMS DETECTION <span>URL INTELLIGENCE</span></div>
                 </div>
-                <div class="chip chip-one">✓ <div><b>Message analysis</b><small>AI-powered screening</small></div>
+                <div class="chip chip-one">✓ <div><b>Message analysis</b><small>Automated message screening</small></div>
                 </div>
                 <div class="chip chip-two">↗ <div><b>URL inspection</b><small>Phishing risk assessment</small></div>
                 </div>
@@ -63,39 +63,19 @@
         <section class="features wrap" id="features">
             <div class="eyebrow">BUILT FOR THE WAY THREATS MOVE</div>
             <h2>More awareness.<br><span class="muted">Less uncertainty.</span></h2>
-            <p class="section-lead">Inspect the two everyday channels commonly used to deliver scams, all from one
-                focused workspace.</p>
+            <p class="section-lead">Check messages, website links, or complete messages containing links from one secure workspace.</p>
             <div class="cards">
                 <article>
                     <div class="feature-icon">✉</div><small>01 / MESSAGE SECURITY</small>
                     <h3>SMS spam detection</h3>
-                    <p>Analyse message content for suspicious patterns and classify it with your trained
-                        machine-learning models.</p><a href="#scanner" data-mode="text">Analyse a message ↗</a>
+                    <p>Analyse message content for suspicious patterns and classify it with automated checks.</p><a href="auth.html" >Analyse a message ↗</a>
                 </article>
                 <article class="highlight">
                     <div class="feature-icon">⌁</div><small>02 / LINK SECURITY</small>
                     <h3>Phishing URL detection</h3>
-                    <p>Inspect URL characteristics and estimate phishing risk using your dedicated URL detection model.
-                    </p><a href="#scanner" data-mode="url">Inspect a URL ↗</a>
+                    <p>Inspect URL characteristics and estimate phishing risk using automated URL checks.
+                    </p><a href="auth.html" >Inspect a URL ↗</a>
                 </article>
-            </div>
-        </section>
-        <section class="scanner wrap" id="scanner">
-            <div>
-                <div class="eyebrow"><i></i> INTERACTIVE DEMO</div>
-                <h2>Put a threat<br>under the <span>microscope.</span></h2>
-                <p class="section-lead">Choose what you'd like to inspect. Scans connect to your FastAPI backend.</p>
-                <small class="privacy">⌑ Avoid entering passwords, OTPs or sensitive information.</small>
-            </div>
-            <div class="panel">
-                <div class="tabs"><button class="tab active" data-tab="url">⌁ URL scan</button><button class="tab"
-                        data-tab="text">✉ SMS scan</button></div>
-                <form id="scanForm"><label id="scanLabel" for="scanInput">PASTE A URL TO INSPECT</label><textarea
-                        id="scanInput" rows="4" required placeholder="https://example.com/login"></textarea>
-                    <div class="scan-foot"><small id="inputHint">We'll assess the URL for phishing
-                            indicators.</small><button class="btn primary" id="scanButton">Analyse ↗</button></div>
-                </form>
-                <div class="result" id="scanResult" aria-live="polite">◎ &nbsp; Your analysis will appear here.</div>
             </div>
         </section>
         <section class="how wrap" id="how">

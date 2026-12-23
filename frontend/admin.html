@@ -1,7 +1,41 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b0a"><title>Admin | ScamShield AI"><link rel="stylesheet" href="css/style.css"><style>
-.admin-wrap{max-width:1120px;margin:0 auto;padding:44px 22px}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.admin-card{background:#101613;border:1px solid #26332b;border-radius:13px;padding:22px;margin:18px 0}.admin-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.admin-kpi{background:#0b110d;border:1px solid #26332b;border-radius:10px;padding:18px}.admin-kpi small{color:#91a095}.admin-kpi b{display:block;font-size:27px;color:#a8f078;margin-top:8px}.admin-table{width:100%;border-collapse:collapse;font-size:13px}.admin-table th,.admin-table td{text-align:left;padding:13px 10px;border-bottom:1px solid #26332b}.admin-table th{color:#91a095;font-size:10px;letter-spacing:.1em}.admin-table button{background:transparent;border:1px solid #52634f;color:#a8f078;border-radius:6px;padding:7px 10px;cursor:pointer}.admin-message{color:#91a095;font-size:13px}@media(max-width:650px){.admin-kpis{grid-template-columns:1fr}.admin-head{align-items:flex-start;flex-direction:column}.admin-card{overflow:auto}}
-</style></head><body><main class="admin-wrap"><header class="admin-head"><div><div class="eyebrow">SCAMSHIELD / ADMINISTRATION</div><h1>Admin <span style="color:#a8f078">console.</span></h1><p class="admin-message">Manage user access and review system-wide usage.</p></div><div><a class="nav-cta" href="dashboard.html">Dashboard</a> <button id="adminLogout" class="logout-button">Log out</button></div></header>
-<section class="admin-kpis"><article class="admin-kpi"><small>TOTAL USERS</small><b id="usersCount">—</b></article><article class="admin-kpi"><small>ACTIVE USERS</small><b id="activeCount">—</b></article><article class="admin-kpi"><small>TOTAL SCANS</small><b id="scansCount">—</b></article></section>
-<section class="admin-card"><h2>System analytics · last 30 days</h2><p id="adminAnalyticsMessage" class="admin-message">Loading analytics…</p><div id="adminAnalytics" class="admin-kpis"></div></section>
-<section class="admin-card"><h2>Registered users</h2><p id="adminMessage" class="admin-message">Loading user accounts…</p><table class="admin-table"><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody id="usersBody"></tbody></table></section></main><script src="js/admin.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b0a">
+<title>Admin Console | ScamShield AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/motion.css">
+<style>
+.admin-main{min-height:100vh}.admin-content{padding:28px 0 48px}.admin-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}.admin-heading h1{margin:8px 0}.admin-heading p{font-size:11px}.admin-label{font:9px var(--mono);letter-spacing:1.4px;color:var(--green)}.admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.admin-kpi,.admin-card{background:linear-gradient(145deg,#111914,#0d130f);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}.admin-kpi small{color:#91a095;font:9px var(--mono);letter-spacing:1px}.admin-kpi b{display:block;font-size:27px;color:var(--green);margin-top:9px}.admin-card{margin-top:16px;overflow:hidden}.admin-card h2{font-size:14px;margin:0 0 9px}.admin-message{color:var(--muted);font-size:10px;line-height:1.6}.admin-table-wrap{overflow-x:auto;margin-top:12px}.admin-table{width:100%;min-width:680px;border-collapse:collapse;font-size:11px}.admin-table th,.admin-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.admin-table th{color:#91a095;font:9px var(--mono);letter-spacing:.1em}.admin-table button{background:transparent;border:1px solid #52634f;color:var(--green);border-radius:6px;padding:7px 10px;cursor:pointer}.admin-top-actions{display:flex;gap:8px;align-items:center}.admin-top-actions a,.admin-top-actions button{background:transparent;border:1px solid #a8f07855;color:var(--green);border-radius:6px;padding:9px 12px;font-size:10px;cursor:pointer}.admin-analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.admin-analytics-grid .admin-kpi{padding:14px}.admin-analytics-grid .admin-kpi b{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:720px){.admin-main{margin-left:0;padding:0 15px}.admin-content{padding-top:20px}.admin-heading{flex-direction:column}.admin-kpis,.admin-analytics-grid{grid-template-columns:1fr}.admin-kpi{padding:15px}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="index.html"><b>S<span>·</span></b> SCAMSHIELD <em>AI</em></a>
+ <small class="overline">WORKSPACE</small>
+ <nav>
+  <a href="dashboard.html">⌂ &nbsp; Overview</a>
+  <a href="dashboard.html#scanner-workspace">⌁ &nbsp; New scan</a>
+  <a href="dashboard.html#activity">◷ &nbsp; Scan history</a>
+  <a href="analytics.html">▥ &nbsp; Analytics</a>
+  <a class="active" href="admin.html">⚙ &nbsp; Admin console</a>
+ </nav>
+ <div class="side-bottom"><div class="profile"><b>AD</b><span id="adminSidebarUser">Administrator<small>Admin account</small></span></div><button id="adminLogout" class="logout-button" type="button">Log out ↗</button></div>
+</aside>
+<main class="main admin-main">
+ <header class="topbar"><button id="adminMenu" type="button" aria-label="Open navigation">☰</button><div>Workspace <span>/</span> <b>Admin console</b></div></header>
+ <div class="admin-content">
+  <header class="admin-heading"><div><label class="admin-label">SCAMSHIELD / ADMINISTRATION</label><h1>Admin console<span>.</span></h1><p>Manage user access and review system-wide usage.</p></div><div class="admin-top-actions"><a href="dashboard.html">Dashboard ↗</a></div></header>
+  <section class="admin-kpis">
+   <article class="admin-kpi"><small>TOTAL USERS</small><b id="usersCount">—</b></article>
+   <article class="admin-kpi"><small>ACTIVE USERS</small><b id="activeCount">—</b></article>
+   <article class="admin-kpi"><small>TOTAL SCANS</small><b id="scansCount">—</b></article>
+  </section>
+  <section class="admin-card"><h2>System analytics · last 30 days</h2><p id="adminAnalyticsMessage" class="admin-message">Loading analytics…</p><div id="adminAnalytics" class="admin-analytics-grid"></div></section>
+  <section class="admin-card"><h2>Registered users</h2><p id="adminMessage" class="admin-message">Loading user accounts…</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody id="usersBody"></tbody></table></div></section>
+ </div>
+</main>
+<script src="js/admin.js"></script><script src="js/admin-shell.js"></script>
+</body></html>

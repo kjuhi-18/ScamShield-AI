@@ -55,3 +55,6 @@ class URLResponse(BaseModel):
     exact_match: bool = False
     confirmed_match: bool = False
     domain_match_count: int = 0
+    # Optional agentic evidence; null when no deeper investigation was needed.
+    investigation_triggered: bool = False
+    investigation: dict | None = None

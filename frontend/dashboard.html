@@ -47,30 +47,31 @@
 </style>
 </head>
 
-<body>
-    <aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><b>S<span>·</span></b> SCAMSHIELD
-            <em>AI</em></a><small class="overline">WORKSPACE</small>
-        <nav><a class="active" href="#overview">▦ &nbsp; Overview</a><a href="#url-scanner">⌁ &nbsp; URL scanner</a><a
-                href="#sms-scanner">✉ &nbsp; SMS scanner</a><a href="#activity">◷ &nbsp; Scan history</a>
-            <a href="analytics.html" class="nav-item">
-    <span>▥</span> Analytics
-</a></nav>
-        <div class="side-bottom">
-            <div class="connection"><i></i>
-                <div><b>Detection systems</b><small>API connection pending</small></div>
-            </div><a href="index.html">↗ &nbsp; Back to website</a>
-            <div class="profile"><b>K</b><span>Workspace<small>Local preview</small></span></div>
-        </div>
-    </aside>
+<body class="scamshield-app">
+    <aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html"><b>S<span>·</span></b> SCAMSHIELD <em>AI</em></a>
+  <small class="overline">WORKSPACE</small>
+  <nav>
+    <a class="active" href="dashboard.html">⌂ &nbsp; Overview</a>
+    <a href="#scanner-workspace" class="new-scan-link">⌁ &nbsp; New scan</a>
+    <a href="#activity">◷ &nbsp; Scan history</a>
+    <a href="analytics.html">▥ &nbsp; Analytics</a>
+    <a id="adminLink" href="admin.html" style="display:none">⚙ &nbsp; Admin console</a>
+  </nav>
+  <div class="side-bottom">
+    <div class="profile"><b>SS</b><span id="sidebarUser">Your workspace<small>Signed-in account</small></span></div>
+    <button id="logoutButton" class="logout-button" type="button">Log out ↗</button>
+  </div>
+</aside>
     <main class="main" id="overview">
         <header class="topbar"><button id="menu">☰</button>
             <div>Workspace <span>/</span> <b>Overview</b></div><div class="topbar-account"><a id="adminLink" class="logout-button" href="admin.html" style="display:none">Admin</a><small id="date"></small><button id="logoutButton" class="logout-button" type="button">Log out ↗</button></div>
         </header>
         <section class="welcome">
             <div><label>● &nbsp; SECURITY OVERVIEW</label>
-                <h1>Good to see you<span>.</span></h1>
-                <p>Here's what's happening across your digital security workspace.</p>
-            </div><a class="cta" href="#url-scanner">＋ New scan</a>
+                <h1>Your security workspace<span>.</span></h1>
+                <p>Choose what you want to check. ScamShield handles the analysis.</p>
+            </div><a class="cta" href="#scanner-workspace">＋ New scan</a>
         </section>
         <section class="stats">
             <article><small>Total scans</small><b id="total">0</b><em>Session activity</em></article>
@@ -78,125 +79,38 @@
             <article><small>Safe results</small><b id="safe">0</b><em>Classified as safe</em></article>
             <article><small>Detection channels</small><b>03</b><em class="green">SMS + URL + Combined</em></article>
         </section>
-        <section class="grid">
-            <article class="panel">
-                <div class="panel-head">
-                    <div>
-                        <h2>Scan activity</h2>
-                        <p>Actual scans recorded over the last 7 days</p>
-                    </div><small>LAST 7 DAYS</small>
-                </div>
-                <div class="legend"><span>🟩 Safe</span><span>🟧 Threats</span></div>
-                <div class="chart">
-                    <div class="bars" id="activityBars"></div>
-                    <div class="days" id="activityDays"></div>
-                </div>
-                <p class="note" id="chartNote">
-                    Activity updates automatically as you scan.
-                </p>
-            </article>
-            <article class="panel">
-                <div class="panel-head">
-                    <div>
-                        <h2>Detection channels</h2>
-                        <p>Available analysis pipelines</p>
-                    </div>
-                </div>
-
-                <div class="donut" id="threatDonut">
-                    <div>
-                        <b id="threatTotal">0</b>
-                        <small>THREATS</small>
-                    </div>
-                </div>
-
-                <div class="channel-legend">
-                    <span>
-                        <i class="legend-dot url-dot"></i>
-                        URL threats: <b id="urlThreatCount">0</b>
-                    </span>
-                    <span>
-                        <i class="legend-dot sms-dot"></i>
-                        SMS spam: <b id="smsThreatCount">0</b>
-                    </span>
-                    <span><i class="legend-dot" style="background:#8e9cff"></i> Combined: <b id="combinedThreatCount">0</b></span>
-                </div>
-                <p class="note">Threats grouped by URL, SMS, and combined detection.</p>
-            </article>
-        </section>
-        <section class="panel quick">
-            <div class="panel-head">
-                <div>
-                    <h2>Quick actions</h2>
-                    <p>Choose an individual detector or analyse a complete message.</p>
-                </div>
-            </div>
-            <div class="quick-links"><a href="#url-scanner"><b>⌁</b><span>Inspect a URL<small>Check a link for phishing
-                            indicators.</small></span>↗</a><a href="#sms-scanner"><b>✉</b><span>Analyse an
-                        SMS<small>Screen a message for spam patterns.</small></span>↗</a><a href="#combined-scanner"><b>✧</b><span>Smart scan a message<small>Analyse message text and every extracted URL together.</small></span>↗</a></div>
-        </section>
-        <section class="panel scanner" id="url-scanner">
-            <div class="panel-head">
-                <div><label>URL INTELLIGENCE</label>
-                    <h2>URL threat scanner</h2>
-                    <p>Check a link using the Random Forest model and threat-intelligence feeds.</p>
-                </div><small>RANDOM FOREST + THREAT INTELLIGENCE</small>
-            </div>
-            <form id="urlForm"><label>URL TO ANALYSE</label>
-                <div class="formrow"><input id="urlInput" type="url" required
-                        placeholder="https://example.com/login"><button class="cta">Analyse URL ↗</button></div>
-            </form>
-            <div class="output" id="urlOutput">◎ &nbsp; URL analysis results will appear here.</div>
-        </section>
-        <section class="panel scanner combined-scanner" id="url-investigator">
-            <div class="panel-head">
-                <div><label>BOUNDED AUTONOMOUS AGENT</label>
-                    <h2>Deep URL investigator</h2>
-                    <p>Runs an evidence-driven, bounded multi-tool investigation without visiting the website.</p>
-                </div><small>STRUCTURE + TI + DNS + TLS + RDAP + ML</small>
-            </div>
-            <form id="investigateForm"><label for="investigateInput">URL TO INVESTIGATE</label>
-                <div class="formrow combined-formrow"><input id="investigateInput" type="url" required
-                        placeholder="https://example.com"><button class="cta" type="submit">Investigate URL ↗</button></div>
-            </form>
-            <div class="output" id="investigateOutput" aria-live="polite">◎ &nbsp; Investigation report and decision trace will appear here.</div>
-        </section>
-        <section class="panel scanner" id="sms-scanner">
-            <div class="panel-head">
-                <div><label>MESSAGE INTELLIGENCE</label>
-                    <h2>SMS spam scanner</h2>
-                    <p>Check a message for suspicious or unsolicited content.</p>
-                </div><small>TEXT DETECTION MODELS</small>
-            </div>
-            <form id="smsForm"><label>MESSAGE CONTENT</label><textarea id="smsInput" rows="3" required
-                    placeholder="Paste the message you want to inspect..."></textarea>
-                <div class="formrow"><small>Do not include OTPs or private information.</small><button
-                        class="cta">Analyse SMS ↗</button></div>
-            </form>
-            <div class="output" id="smsOutput">◎ &nbsp; SMS analysis results will appear here.</div>
-        </section>
-
-        <section class="panel scanner combined-scanner" id="combined-scanner">
-            <div class="panel-head">
-                <div>
-                    <label>UNIFIED MESSAGE INTELLIGENCE</label>
-                    <h2>Combined smart scanner</h2>
-                    <p>Analyse a complete SMS, email, or message and inspect every URL it contains.</p>
-                </div>
-                <small>TEXT MODEL + URL RANDOM FOREST + THREAT INTELLIGENCE</small>
-            </div>
-            <form id="combinedForm">
-                <label for="combinedInput">MESSAGE / EMAIL CONTENT</label>
-                <textarea id="combinedInput" rows="5" maxlength="30000" required
-                    placeholder="Paste the complete message or email you want to inspect..."></textarea>
-                <div class="formrow combined-formrow">
-                    <small>Up to 30,000 characters. Avoid including OTPs, passwords, or private information.</small>
-                    <button class="cta" type="submit">Run smart scan ↗</button>
-                </div>
-            </form>
-            <div class="output" id="combinedOutput" aria-live="polite">✧ &nbsp; Combined scan results will appear here.</div>
-        </section>
-        <section class="panel history" id="activity">
+        
+        
+        <section class="scanner-workspace" id="scanner-workspace">
+  <div class="workspace-intro">
+    <div><label>SCAMSHIELD SCANNER</label><h2>What would you like to check?</h2><p>Choose one of the three scan types. We’ll run the relevant checks automatically.</p></div>
+  </div>
+  <div class="scan-mode-tabs" role="tablist" aria-label="Choose scan type">
+    <button type="button" class="scan-mode-tab active" data-scan-mode="text" role="tab" aria-selected="true"><span>✉</span><b>Text</b><small>SMS or email message</small></button>
+    <button type="button" class="scan-mode-tab" data-scan-mode="url" role="tab" aria-selected="false"><span>⌁</span><b>URL</b><small>Website or link</small></button>
+    <button type="button" class="scan-mode-tab" data-scan-mode="combined" role="tab" aria-selected="false"><span>✧</span><b>Combined</b><small>Message containing links</small></button>
+  </div>
+  <section class="panel scanner scan-mode-panel" data-scan-panel="text" id="sms-scanner">
+    <div class="panel-head"><div><label>TEXT CHECK</label><h2>Check a message</h2><p>Paste an SMS, email or other message to check for suspicious content.</p></div></div>
+    <form id="smsForm"><label for="smsInput">MESSAGE</label><textarea id="smsInput" rows="5" required placeholder="Paste the message you want to inspect..."></textarea>
+      <div class="formrow"><small>Avoid including passwords, OTPs or sensitive information.</small><button class="cta" type="submit">Check message ↗</button></div>
+    </form>
+    <div class="output" id="smsOutput" aria-live="polite">◎ &nbsp; Your result will appear here.</div>
+  </section>
+  <section class="panel scanner scan-mode-panel" data-scan-panel="url" id="url-scanner" hidden>
+    <div class="panel-head"><div><label>LINK CHECK</label><h2>Check a website link</h2><p>Paste a URL to check for phishing indicators and known threats.</p></div></div>
+    <form id="urlForm"><label for="urlInput">WEBSITE URL</label><div class="formrow"><input id="urlInput" type="url" required placeholder="https://example.com/login"><button class="cta" type="submit">Check URL ↗</button></div></form>
+    <div class="output" id="urlOutput" aria-live="polite">◎ &nbsp; Your result will appear here.</div>
+  </section>
+  <section class="panel scanner combined-scanner scan-mode-panel" data-scan-panel="combined" id="combined-scanner" hidden>
+    <div class="panel-head"><div><label>COMPLETE MESSAGE CHECK</label><h2>Check a message and its links</h2><p>Paste the complete message. ScamShield will check the text and every link it contains.</p></div></div>
+    <form id="combinedForm"><label for="combinedInput">MESSAGE / EMAIL</label><textarea id="combinedInput" rows="5" maxlength="30000" required placeholder="Paste the complete message or email here..."></textarea>
+      <div class="formrow combined-formrow"><small>Avoid including passwords, OTPs or sensitive information.</small><button class="cta" type="submit">Check everything ↗</button></div>
+    </form>
+    <div class="output" id="combinedOutput" aria-live="polite">◎ &nbsp; Your combined result will appear here.</div>
+  </section>
+</section>
+<section class="panel history" id="activity">
             <div class="panel-head">
                 <div>
                     <h2>Recent scan activity</h2>
@@ -248,7 +162,7 @@
             <div class="scan-modal">
                 <div class="modal-header">
                     <div>
-                        <label>SECURITY INVESTIGATION</label>
+                        <label>SCAN DETAILS</label>
                         <h2>Scan details</h2>
                     </div>
                     <button id="closeModal" class="modal-close">✕</button>
@@ -266,10 +180,7 @@
                         <label>SCAN TYPE</label>
                         <b id="modalType">—</b>
                     </div>
-                    <div class="detail-block">
-                        <label>MODEL</label>
-                        <b id="modalModel">—</b>
-                    </div>
+                    
                     <div class="detail-block">
                         <label>MODEL SCORE</label>
                         <b id="modalScore">—</b>

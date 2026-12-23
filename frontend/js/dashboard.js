@@ -101,13 +101,13 @@ function showResult(id, data, type) {
 
     if (type === "URL" && data.phishing_probability != null) {
         score = Number(data.phishing_probability) * 100;
-        scoreLabel = "Random Forest phishing score";
+        scoreLabel = "Phishing risk score";
     } else if (type === "SMS") {
         const rawScore = data.spam_probability ?? data.probability;
 
         if (rawScore != null && Number.isFinite(Number(rawScore))) {
             score = Number(rawScore) * 100;
-            scoreLabel = "Spam model score";
+            scoreLabel = "Spam risk score";
         }
     }
 
@@ -126,13 +126,7 @@ function showResult(id, data, type) {
           </div>`;
     }
 
-    const details = [
-        `${type} ANALYSIS`,
-        data.model ? `MODEL: ${safe(data.model).toUpperCase()}` : "",
-        type === "URL" && data.threshold != null
-            ? `RF THRESHOLD: ${Number(data.threshold).toFixed(4)}`
-            : ""
-    ].filter(Boolean).join(" · ");
+    const details = `${type} ANALYSIS`;
 
     // Display threat-intelligence evidence separately from ML probability.
     let intelligence = "";
@@ -226,7 +220,7 @@ function showResult(id, data, type) {
     ) {
         description =
             "No exact threat-intelligence match was found; " +
-            "review the model result as well. " +
+             "review the result as well. " +
             "An unlisted URL is not automatically safe.";
     } else if (classification === "safe") {
         description =
@@ -277,18 +271,33 @@ function isThreat(record) {
     return classifyRecord(record) === "threat";
 }
 
+
+
 function render() {
-    const threats = records.filter(x => classifyRecord(x) === "threat");
-    const safeRecords = records.filter(x => classifyRecord(x) === "safe");
+    const threats = records.filter(
+        x => classifyRecord(x) === "threat"
+    );
 
-    document.getElementById("total").textContent = records.length;
-    document.getElementById("threats").textContent = threats.length;
-    document.getElementById("safe").textContent = safeRecords.length;
+    const safeRecords = records.filter(
+        x => classifyRecord(x) === "safe"
+    );
 
+    const totalElement = document.getElementById("total");
+    const threatsElement = document.getElementById("threats");
+    const safeElement = document.getElementById("safe");
+
+    if (totalElement) totalElement.textContent = records.length;
+    if (threatsElement) threatsElement.textContent = threats.length;
+    if (safeElement) safeElement.textContent = safeRecords.length;
+
+    // Render saved PostgreSQL history.
     renderHistory();
-    renderActivityChart();
-    renderThreatDistribution();
+
+    // The redesigned dashboard has no activity chart.
+    // Do not call the removed renderActivityChart().
 }
+
+
 
 function renderHistory() {
     const search = (
@@ -339,82 +348,16 @@ function renderHistory() {
         : `<tr><td colspan="6">No matching scans found.</td></tr>`;
 }
 
-function renderActivityChart() {
-    const bars = document.getElementById("activityBars");
-    const days = document.getElementById("activityDays");
-
-    if (!bars || !days) return;
-
-    const labels = [];
-
-    for (let i = 6; i >= 0; i--) {
-        const date = new Date();
-
-        date.setHours(0, 0, 0, 0);
-        date.setDate(date.getDate() - i);
-
-        labels.push(date);
-    }
-
-    const counts = labels.map(date => {
-        const dayRecords = records.filter(record => {
-            if (!record.timestamp) return false;
-
-            const d = new Date(record.timestamp);
-
-            return !Number.isNaN(d.getTime()) &&
-                d.toDateString() === date.toDateString();
-        });
-
-        return {
-            safe: dayRecords.filter(x => !isThreat(x)).length,
-            threat: dayRecords.filter(isThreat).length
-        };
-    });
-
-    const max = Math.max(
-        5,
-        ...counts.map(x => x.safe + x.threat)
-    );
-
-    bars.innerHTML = counts.map(item => {
-        const safeHeight = item.safe
-            ? Math.max(4, item.safe / max * 100)
-            : 0;
-
-        const threatHeight = item.threat
-            ? Math.max(4, item.threat / max * 100)
-            : 0;
-
-        return `
-            <div class="bar-group">
-                <div class="bar safe"
-                     title="Safe: ${item.safe}"
-                     style="height:${safeHeight}%"></div>
-
-                <div class="bar threat"
-                     title="Threats: ${item.threat}"
-                     style="height:${threatHeight}%"></div>
-            </div>`;
-    }).join("");
-
-    days.innerHTML = labels.map(date =>
-        `<span>${date.toLocaleDateString(
-            "en",
-            { weekday: "short" }
-        ).toUpperCase()}</span>`
-    ).join("");
-}
 
 function renderThreatDistribution() {
     const urlThreats = records.filter(
         r => r.type === "URL" &&
-            /phishing|malicious/i.test(r.pred)
+        /phishing|malicious/i.test(r.pred)
     ).length;
 
     const smsThreats = records.filter(
         r => r.type === "SMS" &&
-            /spam/i.test(r.pred)
+        /spam/i.test(r.pred)
     ).length;
 
     const combinedThreats = records.filter(
@@ -423,14 +366,21 @@ function renderThreatDistribution() {
 
     const total = urlThreats + smsThreats + combinedThreats;
 
-    document.getElementById("threatTotal").textContent = total;
-    document.getElementById("urlThreatCount").textContent = urlThreats;
-    document.getElementById("smsThreatCount").textContent = smsThreats;
-
+    // Update chart labels only when those elements exist.
+    const threatTotal = document.getElementById("threatTotal");
+    const urlCount = document.getElementById("urlThreatCount");
+    const smsCount = document.getElementById("smsThreatCount");
     const combinedCount = document.getElementById("combinedThreatCount");
+
+    if (threatTotal) threatTotal.textContent = total;
+    if (urlCount) urlCount.textContent = urlThreats;
+    if (smsCount) smsCount.textContent = smsThreats;
     if (combinedCount) combinedCount.textContent = combinedThreats;
 
+    // The redesigned dashboard no longer requires the old chart.
     const donut = document.getElementById("threatDonut");
+
+    if (!donut) return;
 
     if (!total) {
         donut.style.background = "#26342b";
@@ -439,12 +389,16 @@ function renderThreatDistribution() {
 
     const urlDegrees = (urlThreats / total) * 360;
     const smsDegrees = (smsThreats / total) * 360;
-    const combinedDegrees = (combinedThreats / total) * 360;
     const smsEnd = urlDegrees + smsDegrees;
 
     donut.style.background =
-        `conic-gradient(#a8f078 0deg ${urlDegrees}deg, #d49b5e ${urlDegrees}deg ${smsEnd}deg, #8e9cff ${smsEnd}deg 360deg)`;
+        `conic-gradient(
+            #a8f078 0deg ${urlDegrees}deg,
+            #d49b5e ${urlDegrees}deg ${smsEnd}deg,
+            #8e9cff ${smsEnd}deg 360deg
+        )`;
 }
+
 
 async function connect(
     formId,
@@ -600,7 +554,7 @@ function renderCombinedResult(data) {
 
             <div class="combined-metrics">
               <div class="combined-metric">
-                <small>RF PHISHING SCORE</small>
+                <small>PHISHING RISK SCORE</small>
                 <b>${safe(probability)}</b>
               </div>
 
@@ -646,7 +600,7 @@ function renderCombinedResult(data) {
           </div>
 
           <div class="combined-metric">
-            <small>SPAM MODEL SCORE</small>
+            <small>SPAM RISK SCORE</small>
             <b>${safe(spamScore)}</b>
           </div>
 
@@ -656,7 +610,7 @@ function renderCombinedResult(data) {
           </div>
 
           <div class="combined-metric">
-            <small>TEXT MODEL</small>
+            
             <b>${safe(text.model || "Not available")}</b>
           </div>
         </div>
@@ -665,7 +619,7 @@ function renderCombinedResult(data) {
       <section class="combined-section">
         <h3>Message analysis</h3>
         <p class="combined-muted">${safe(data.message || "")}</p>
-        <span class="combined-tag">MODEL: ${safe(text.model || "Unknown")}</span>
+        
         <span class="combined-tag">
           TEXT RESULT: ${safe(String(text.prediction || "unknown").toUpperCase())}
         </span>
@@ -729,8 +683,7 @@ if (combinedForm) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    message: value,
-                    model: "distilbert"
+                    message: value
                 })
             });
 
@@ -867,9 +820,6 @@ function openScanModal(id) {
 
     document.getElementById("modalType").textContent =
         record.type;
-
-    document.getElementById("modalModel").textContent =
-        record.model || "Not recorded";
 
     document.getElementById("modalScore").textContent =
         record.score != null &&
@@ -1015,9 +965,7 @@ function renderInvestigationReport(container, data) {
     const signalItems = signals.map(s => `<li>${safe(s)}</li>`).join("");
     const limitItems = limitations.map(l => `<li>${safe(l)}</li>`).join("");
 
-    const mlBlock = model
-        ? `<div class="combined-muted">URL ML model estimate (separate from verified threat intelligence): <b>${safe(model.prediction)}</b> · phishing score <b>${(Number(model.phishing_probability || 0) * 100).toFixed(2)}%</b> · threshold ${safe(model.threshold)}</div>`
-        : `<div class="combined-muted">URL ML model estimate: unavailable</div>`;
+    const mlBlock = "";
 
     container.className = "output";
     container.innerHTML = `
@@ -1025,7 +973,7 @@ function renderInvestigationReport(container, data) {
             <div class="combined-summary ${cls}">
                 <div class="risk-label">RISK: ${safe(riskLevel).toUpperCase()} · STATUS: ${safe(data.investigation_status || "completed").toUpperCase()}</div>
                 <h3>${safe(label)}</h3>
-                <p>Stop reason: <b>${safe(data.stop_reason || "unknown")}</b> · Planner: <b>${safe(data.planner_mode || "deterministic")}</b></p>
+                <p>Stop reason: <b>${safe(data.stop_reason || "unknown")}</b> · </p>
                 ${mlBlock}
                 <div class="combined-metrics">
                     <div class="combined-metric"><small>TOOLS OK</small><b>${safe(execSummary.successful_tool_count ?? 0)}</b></div>
@@ -1125,3 +1073,41 @@ if (downloadReportButton) {
         if (selectedScanId) downloadScanReport(selectedScanId, downloadReportButton);
     });
 }
+
+// Three simple scan modes; the internal investigation workflow is not a fourth input.
+const modeTabs = Array.from(document.querySelectorAll("[data-scan-mode]"));
+function activateScanMode(mode) {
+  modeTabs.forEach(tab => {
+    const active = tab.dataset.scanMode === mode;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("[data-scan-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.scanPanel !== mode;
+  });
+}
+modeTabs.forEach(tab => tab.addEventListener("click", () => activateScanMode(tab.dataset.scanMode)));
+document.querySelectorAll(".new-scan-link, .new-scan-cta, .welcome .cta").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    activateScanMode("text");
+    document.getElementById("scanner-workspace")?.scrollIntoView({behavior:"smooth",block:"start"});
+    history.replaceState(null,"","#scanner-workspace");
+    setTimeout(() => document.getElementById("smsInput")?.focus({preventScroll:true}),300);
+    document.getElementById("sidebar")?.classList.remove("open");
+  });
+});
+document.querySelectorAll(".sidebar nav a").forEach(link => {
+  link.addEventListener("click", () => document.getElementById("sidebar")?.classList.remove("open"));
+});
+try {
+  const account = JSON.parse(sessionStorage.getItem("scamshield_user") || "null");
+  if (account?.display_name) {
+    const profile = document.getElementById("sidebarUser");
+    if (profile) profile.innerHTML = `${safe(account.display_name)}<small>${safe(account.role || "user")} account</small>`;
+  }
+  if (account?.role === "admin") {
+    const adminLink = document.getElementById("adminLink");
+    if (adminLink) adminLink.style.display = "block";
+  }
+} catch {}

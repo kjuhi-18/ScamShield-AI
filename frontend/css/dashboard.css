@@ -1117,3 +1117,32 @@ footer span {
     opacity: .55;
     cursor: wait;
 }
+
+
+/* Focused three-mode scanner */
+.scamshield-app .scanner-workspace{scroll-margin-top:22px;margin:26px 0}
+.scamshield-app .workspace-intro{display:flex;justify-content:space-between;align-items:end;margin:12px 0 18px}
+.scamshield-app .workspace-intro label{font:9px var(--mono);letter-spacing:1.4px;color:var(--green)}
+.scamshield-app .workspace-intro h2{font-size:23px;margin:8px 0 5px}
+.scamshield-app .workspace-intro p{font-size:11px;line-height:1.6}
+.scamshield-app .scan-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.scamshield-app .scan-mode-tab{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;gap:3px 10px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#0e1510;color:var(--text);cursor:pointer}
+.scamshield-app .scan-mode-tab>span{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#a8f07812;color:var(--green);font-size:17px}
+.scamshield-app .scan-mode-tab b{font-size:12px}
+.scamshield-app .scan-mode-tab small{font-size:9px;color:var(--muted)}
+.scamshield-app .scan-mode-tab:hover,.scamshield-app .scan-mode-tab.active{border-color:#a8f07888;background:#a8f0780c}
+.scamshield-app .scan-mode-panel{margin-top:0;scroll-margin-top:20px}
+.scamshield-app .scan-mode-panel[hidden]{display:none!important}
+.scamshield-app .scan-mode-panel .panel-head h2{font-size:17px;margin:5px 0}
+.scamshield-app .scan-mode-panel .panel-head p{font-size:10px;line-height:1.6}
+.scamshield-app .scan-mode-panel form>label{display:block;margin:14px 0 8px;font:9px var(--mono);letter-spacing:1px;color:#aab6ac}
+.scamshield-app .scan-mode-panel textarea{width:100%;min-height:120px;box-sizing:border-box;background:#090f0b;border:1px solid var(--line);border-radius:7px;padding:13px;color:var(--text);font:11px var(--sans)}
+.scamshield-app .scan-mode-panel input{min-height:43px}
+.scamshield-app .scan-mode-panel .formrow{margin-top:12px}
+.scamshield-app .scan-mode-panel .formrow small{line-height:1.5}
+.scamshield-app .sidebar nav a.new-scan-link{color:var(--green)}
+.scamshield-app .sidebar nav a.new-scan-link:hover{background:#18251b}
+.scamshield-app .logout-button{width:100%;text-align:left}
+.scamshield-app .detail-grid [data-internal]{display:none!important}
+.scamshield-app .result-meta{font-size:8px;color:#839087}
+@media(max-width:720px){.scamshield-app .scan-mode-tabs{gap:7px}.scamshield-app .scan-mode-tab{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:11px 9px;gap:5px}.scamshield-app .scan-mode-tab>span{grid-row:auto;width:28px;height:28px}.scamshield-app .workspace-intro h2{font-size:20px}}

@@ -21,38 +21,55 @@
 
     <div class="dashboard-layout">
 
-        <aside class="sidebar">
-            <a href="index.html" class="brand">
-                <span class="brand-icon">⬡</span>
-                <span>SCAMSHIELD<span class="brand-ai">.AI</span></span>
-            </a>
+        
+<aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html">
+        <b>S<span>·</span></b> SCAMSHIELD <em>AI</em>
+    </a>
 
-            <div class="sidebar-label">WORKSPACE</div>
+    <small class="overline">WORKSPACE</small>
 
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="nav-item">
-                    <span>◫</span> Overview
-                </a>
+    <nav>
+        <a href="dashboard.html">⌂ &nbsp; Overview</a>
 
-                <a href="analytics.html" class="nav-item active">
-                    <span>▥</span> Analytics
-                </a>
-            </nav>
+        <a href="dashboard.html#scanner-workspace">
+            ⌁ &nbsp; New scan
+        </a>
 
-            <div class="sidebar-bottom">
-                <div class="system-status">
-                    <span class="status-dot"></span>
-                    SYSTEM OPERATIONAL
-                </div>
-                <a href="index.html" class="nav-item">
-                    <span>↗</span> Back to Home
-                </a>
-            </div>
-        </aside>
+        <a href="dashboard.html#activity">
+            ◷ &nbsp; Scan history
+        </a>
+
+        <a class="active" href="analytics.html">
+            ▥ &nbsp; Analytics
+        </a>
+
+        <a id="adminLink" href="admin.html" style="display:none">
+            ⚙ &nbsp; Admin console
+        </a>
+    </nav>
+
+    <div class="side-bottom">
+        <div class="profile">
+            <b>SS</b>
+            <span id="analyticsUser">
+                Your workspace
+                <small>Signed-in account</small>
+            </span>
+        </div>
+
+        <button id="analyticsLogout"
+                class="logout-button"
+                type="button">
+            Log out ↗
+        </button>
+    </div>
+</aside>
 
         <main class="dashboard-main analytics-main">
 
             <header class="analytics-header">
+                <button id="analyticsMenu" class="analytics-menu" type="button" aria-label="Open navigation">☰</button>
                 <div>
                     <div class="eyebrow">INTELLIGENCE / ANALYTICS</div>
                     <h1>Security <span>Insights.</span></h1>
@@ -64,13 +81,13 @@
                         <span class="status-dot"></span>
                         LIVE DATA
                     </span>
-                    <button id="refreshAnalytics" class="refresh-btn">↻ Refresh</button><button id="analyticsLogout" class="refresh-btn" type="button">Log out</button>
+                    <button id="refreshAnalytics" class="refresh-btn">↻ Refresh</button>
                 </div>
             </header>
 
             <div class="analytics-notice">
                 <span>ⓘ</span>
-                Analytics are calculated from scan history saved in this browser.
+                Analytics are calculated from your saved scan history.
             </div>
 
             <!-- KPI CARDS -->
@@ -307,6 +324,7 @@
     </div>
 
     <script src="js/analytics.js"></script>
+    <script src="js/analytics-shell.js"></script>
     <script src="js/motion.js"></script>
 
 </body>

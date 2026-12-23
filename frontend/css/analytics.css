@@ -718,3 +718,175 @@
     color: #9bffb5;
     font: 22px 'DM Mono', monospace;
 }
+
+
+/* Unified responsive workspace shell — Analytics */
+.analytics-page{min-height:100vh;background:#080b0a!important;color:#edf4ee!important;overflow-x:hidden}
+.analytics-page .dashboard-layout{display:block!important;min-height:100vh;width:100%}
+.analytics-page .sidebar{position:fixed!important;inset:0 auto 0 0!important;width:235px!important;min-width:235px;transform:none;display:flex!important;flex-direction:column;background:#0b100d!important;border-right:1px solid #ffffff17;padding:26px 17px;z-index:1000}
+.analytics-page .sidebar .brand{display:flex;align-items:center;gap:10px;color:#edf4ee;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1.3px}
+.analytics-page .sidebar .brand-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a8f07888;border-radius:8px;color:#a8f078}
+.analytics-page .sidebar-label{font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:#68766c;margin:42px 10px 13px}
+.analytics-page .sidebar-nav{display:grid;gap:5px}
+.analytics-page .sidebar-nav .nav-item{display:flex;align-items:center;gap:9px;padding:12px;color:#91a096;font-size:11px;border-radius:6px;text-decoration:none}
+.analytics-page .sidebar-nav .nav-item.active,.analytics-page .sidebar-nav .nav-item:hover{background:#18251b;color:#e4f6df;box-shadow:inset 2px 0 #a8f078}
+.analytics-page .sidebar-bottom{margin-top:auto;display:grid;gap:12px}
+.analytics-page .system-status{font:9px 'DM Mono',monospace;color:#a8f078;display:flex;align-items:center;gap:8px}
+.analytics-page .analytics-account{border-top:1px solid #ffffff17;padding-top:14px;display:grid;gap:10px;color:#91a096;font-size:10px}
+.analytics-page .analytics-account button{background:transparent;border:1px solid #a8f07855;color:#a8f078;border-radius:6px;padding:9px;text-align:left;cursor:pointer}
+.analytics-page .analytics-main{margin:0 0 0 235px!important;width:calc(100% - 235px)!important;max-width:none;min-width:0;padding:30px 36px;box-sizing:border-box}
+.analytics-page .analytics-menu{display:none}
+.analytics-page .analytics-header{min-width:0}
+.analytics-page .analytics-notice,.analytics-page .analytics-kpi,.analytics-page .analytics-panel{color:#edf4ee}
+@media(max-width:720px){
+ .analytics-page .sidebar{width:250px!important;min-width:250px;transform:translateX(-105%)!important;transition:transform .25s ease;box-shadow:15px 0 40px #0009}
+ .analytics-page .sidebar.open{transform:translateX(0)!important}
+ .analytics-page .analytics-main{margin-left:0!important;width:100%!important;padding:18px 15px}
+ .analytics-page .analytics-menu{display:inline-flex;align-items:center;justify-content:center;background:#111813;color:#a8f078;border:1px solid #ffffff20;border-radius:6px;padding:8px 11px;cursor:pointer}
+ .analytics-page .analytics-header{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:12px}
+ .analytics-page .analytics-header>div:first-of-type{min-width:0}
+ .analytics-page .analytics-header-right{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-start}
+ .analytics-page .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .analytics-page .analytics-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:380px){.analytics-page .analytics-kpis{grid-template-columns:1fr!important}}
+
+/* =========================================
+   ANALYTICS — SAME SIDEBAR AS DASHBOARD
+========================================= */
+
+.analytics-page .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: 235px !important;
+    min-width: 235px;
+    padding: 26px 17px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #0b100d !important;
+    border-right: 1px solid #ffffff17;
+    z-index: 1000;
+    transform: none;
+}
+
+.analytics-page .sidebar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #edf4ee;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.analytics-page .sidebar .brand b {
+    border: 1px solid #a8f07888;
+    color: #a8f078;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 17px;
+}
+
+.analytics-page .sidebar .brand em {
+    color: #a8f078;
+    font-style: normal;
+}
+
+.analytics-page .sidebar .overline {
+    font: 9px var(--mono);
+    letter-spacing: 1.5px;
+    color: #68766c;
+    margin: 48px 10px 13px;
+}
+
+.analytics-page .sidebar nav {
+    display: grid;
+    gap: 5px;
+}
+
+.analytics-page .sidebar nav a {
+    display: block;
+    padding: 12px;
+    color: #91a096;
+    font-size: 11px;
+    border-radius: 6px;
+    text-decoration: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.analytics-page .sidebar nav a.active,
+.analytics-page .sidebar nav a:hover {
+    background: #18251b;
+    color: #e4f6df;
+    box-shadow: inset 2px 0 #a8f078;
+}
+
+.analytics-page .side-bottom {
+    margin-top: auto;
+}
+
+.analytics-page .profile {
+    border-top: 1px solid #ffffff17;
+    padding-top: 16px;
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 9px;
+}
+
+.analytics-page .profile > b {
+    background: #29402c;
+    color: #a8f078;
+    border-radius: 50%;
+    padding: 9px;
+}
+
+.analytics-page .profile small {
+    display: block;
+    color: #829087;
+    margin-top: 3px;
+}
+
+.analytics-page .logout-button {
+    width: 100%;
+    margin-top: 12px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid #ffffff20;
+    color: #b9c8bd;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.analytics-page .analytics-main {
+    margin-left: 235px !important;
+    width: calc(100% - 235px) !important;
+}
+
+/* Mobile navigation */
+@media (max-width: 720px) {
+    .analytics-page .sidebar {
+        width: 235px !important;
+        min-width: 235px;
+        transform: translateX(-100%) !important;
+        transition: transform .25s ease;
+    }
+
+    .analytics-page .sidebar.open {
+        transform: translateX(0) !important;
+    }
+
+    .analytics-page .analytics-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .analytics-page .analytics-menu {
+        display: inline-flex !important;
+    }
+}
+

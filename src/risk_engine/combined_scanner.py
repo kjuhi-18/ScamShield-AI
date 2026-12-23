@@ -5,6 +5,20 @@ from src.text_detection.predict import predict_spam
 from src.url_detection.predict import predict_url
 from src.url_detection.url_extractor import extract_urls
 from src.url_detection.threat_intel import check_url_threat_intel
+from src.risk_engine.investigation_orchestrator import investigate_url
+
+
+def _should_investigate(result: dict) -> bool:
+    """Use existing model/TI outputs to decide whether to collect deeper evidence."""
+    if str(result.get("prediction", "")).lower() in {
+        "phishing", "malicious", "suspicious", "inconclusive"
+    }:
+        return True
+    return bool(
+        result.get("exact_match")
+        or result.get("confirmed_match")
+        or int(result.get("domain_match_count") or 0) > 0
+    )
 
 
 def analyse_single_url(db: Session, url: str) -> dict:
@@ -65,7 +79,7 @@ def analyse_single_url(db: Session, url: str) -> dict:
             None
         )
 
-    return {
+    result = {
         "url": url,
         "prediction": prediction,
         "model_prediction": model_result["prediction"],
@@ -81,8 +95,31 @@ def analyse_single_url(db: Session, url: str) -> dict:
         ),
         "exact_match": intel["exact_match"],
         "confirmed_match": intel["confirmed_match"],
-        "domain_match_count": intel["domain_match_count"]
+        "domain_match_count": intel["domain_match_count"],
+        "investigation_triggered": False,
+        "investigation": None,
     }
+
+    # Automatically investigate flagged links. The investigation's own
+    # bounded planner, tool allowlist and time/request budgets remain in force.
+    if _should_investigate(result):
+        result["investigation_triggered"] = True
+        try:
+            investigation = investigate_url(db=db, url=url)
+            result["investigation"] = investigation
+            assessment = investigation.get("assessment") or {}
+            if assessment.get("confirmed_threat"):
+                result["prediction"] = (
+                    "phishing"
+                    if result.get("threat_type") == "phishing"
+                    else "malicious"
+                )
+            result["investigation_verdict"] = assessment.get("verdict")
+            result["investigation_risk_level"] = assessment.get("risk_level")
+        except Exception:
+            # Preserve the existing URL result if deeper checks fail.
+            result["investigation_error"] = "Additional investigation was unavailable."
+    return result
 
 
 def determine_overall_risk(text_result: dict, url_results: list) -> dict:

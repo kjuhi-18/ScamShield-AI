@@ -43,6 +43,31 @@ from backend.reports import router as reports_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("scamshield")
 
+
+def should_trigger_url_investigation(
+    prediction: str,
+    intel: dict,
+    phishing_probability: float | None = None,
+    threshold: float | None = None,
+) -> bool:
+    """Trigger deeper investigation only when initial checks raise a signal."""
+    flagged_predictions = {"phishing", "malicious", "suspicious", "inconclusive"}
+    if str(prediction).lower() in flagged_predictions:
+        return True
+    if intel.get("exact_match") or intel.get("confirmed_match"):
+        return True
+    if int(intel.get("domain_match_count") or 0) > 0:
+        return True
+    # Preserve the model's existing threshold; this only decides whether
+    # additional evidence collection is warranted.
+    if (
+        phishing_probability is not None
+        and threshold is not None
+        and float(phishing_probability) >= float(threshold)
+    ):
+        return True
+    return False
+
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(
     title=settings.app_name,
@@ -280,16 +305,53 @@ def predict_url_endpoint(
             "domain_match_count": intel["domain_match_count"]
         }
 
+        # 5. Automatically run the bounded agentic investigation when the
+        # initial URL model or threat-intelligence checks raise a signal.
+        investigation_result = None
+        investigation_triggered = should_trigger_url_investigation(
+            prediction=final_prediction,
+            intel=intel,
+            phishing_probability=result.get("phishing_probability"),
+            threshold=result.get("threshold"),
+        )
+
+        if investigation_triggered:
+            try:
+                investigation_result = investigate_url(
+                    db=db,
+                    url=body.url,
+                )
+                assessment = investigation_result.get("assessment") or {}
+                # Only a verified threat assessment may strengthen the
+                # categorical verdict; other findings remain supporting evidence.
+                if assessment.get("confirmed_threat"):
+                    final_prediction = (
+                        "phishing"
+                        if matched_threat_type == "phishing"
+                        else "malicious"
+                    )
+                response_data["prediction"] = final_prediction
+            except Exception:
+                # A failed enrichment must not discard the base ML/TI result.
+                logger.exception("Automatic URL investigation failed")
+
+        response_data["investigation_triggered"] = investigation_triggered
+        response_data["investigation"] = investigation_result
         response = URLResponse(**response_data)
 
-        # 5. Save the final verdict and original RF score.
+        # 6. Save one canonical URL scan record, including the investigation
+        # report when triggered. No second history row is created.
         save_scan(
             db=db,
             user_id=user.id,
             scan_type="URL",
             input_text=body.url,
             prediction=response.prediction,
-            model="url_random_forest+threat_intel",
+            model=(
+                "url_random_forest+threat_intel+investigation"
+                if investigation_triggered
+                else "url_random_forest+threat_intel"
+            ),
             score=response.phishing_probability,
             score_type="phishing_probability",
             threshold=response.threshold,
