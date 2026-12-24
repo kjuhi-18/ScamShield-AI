@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:8000";
+const API = "/api";
 const form = document.getElementById("authForm");
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");

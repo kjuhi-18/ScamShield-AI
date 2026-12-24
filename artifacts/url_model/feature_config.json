@@ -1,0 +1,51 @@
+{
+    "features": [
+        "IsDomainIP",
+        "HasObfuscation",
+        "IsHTTPS",
+        "ObfuscationRatio",
+        "LetterRatioInURL",
+        "DegitRatioInURL",
+        "SpacialCharRatioInURL",
+        "URLLength",
+        "DomainLength",
+        "NoOfObfuscatedChar",
+        "NoOfLettersInURL",
+        "NoOfDegitsInURL",
+        "NoOfEqualsInURL",
+        "NoOfAmpersandInURL",
+        "NoOfOtherSpecialCharsInURL",
+        "NoOfQMarkInURL",
+        "NoOfSubDomain",
+        "TLDLength"
+    ],
+    "log_features": [
+        "URLLength",
+        "DomainLength",
+        "NoOfObfuscatedChar",
+        "NoOfLettersInURL",
+        "NoOfDegitsInURL",
+        "NoOfEqualsInURL",
+        "NoOfAmpersandInURL",
+        "NoOfOtherSpecialCharsInURL",
+        "NoOfQMarkInURL",
+        "NoOfSubDomain",
+        "TLDLength"
+    ],
+    "ratio_features": [
+        "ObfuscationRatio",
+        "LetterRatioInURL",
+        "DegitRatioInURL",
+        "SpacialCharRatioInURL"
+    ],
+    "binary_features": [
+        "IsDomainIP",
+        "HasObfuscation",
+        "IsHTTPS"
+    ],
+    "label_mapping": {
+        "0": "phishing",
+        "1": "legitimate"
+    },
+    "default_threshold": 0.5
+}

@@ -1,0 +1,57 @@
+{
+    "model_name": "Random Forest",
+    "dataset": "UCI PhiUSIIL Phishing URL Dataset",
+    "feature_count": 30,
+    "features": [
+        "url_length",
+        "domain_length",
+        "path_length",
+        "query_length",
+        "subdomain_count",
+        "digit_count",
+        "letter_count",
+        "special_char_count",
+        "digit_ratio",
+        "letter_ratio",
+        "special_char_ratio",
+        "is_https",
+        "is_ip_address",
+        "has_at_symbol",
+        "has_double_slash_redirect",
+        "has_hyphen_in_domain",
+        "has_encoded_chars",
+        "has_punycode",
+        "query_parameter_count",
+        "fragment_present",
+        "dot_count",
+        "hyphen_count",
+        "underscore_count",
+        "hostname_digit_count",
+        "path_depth",
+        "hostname_label_max_length",
+        "suspicious_keyword_count",
+        "has_suspicious_extension",
+        "has_port",
+        "encoded_sequence_count"
+    ],
+    "original_dataset_mapping": {
+        "0": "phishing",
+        "1": "legitimate"
+    },
+    "model_target_mapping": {
+        "0": "legitimate",
+        "1": "phishing"
+    },
+    "prediction_threshold": 0.17600180187747289,
+    "positive_class": "phishing",
+    "hostname_separated_test_metrics": {
+        "accuracy": 0.9941756272401434,
+        "precision": 0.9915462054723799,
+        "recall": 0.9950135992747053,
+        "f1_score": 0.9932768763333117,
+        "roc_auc": 0.9979507704147103,
+        "pr_auc": 0.9984561548703037
+    },
+    "random_state": 42,
+    "created_at": "2026-12-19T16:30:48.902658"
+}

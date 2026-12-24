@@ -1,130 +1,324 @@
-# ScamShield AI
+ 
+# 🛡️ ScamShield AI
+### Don't Just Detect Scams. Understand the Threat.
 
-AI-powered financial scam, SMS spam, and phishing URL detection platform with a **bounded autonomous URL investigation agent**.
+**An intelligent, multi-layered cybersecurity platform that investigates suspicious messages, exposes malicious URLs, and turns scattered threat signals into one explainable security assessment.**
 
-## Key Capabilities
+<p align="center">
+  <strong>One message. Multiple threats. One intelligent investigation.</strong>
+</p>
 
-- **SMS Spam Detection**: Frozen Linear SVM, BiLSTM, and DistilBERT models (`POST /predict/text`).
-- **URL Phishing Detection**: Frozen Random Forest model (`POST /predict/url`) combined with local PostgreSQL threat intelligence.
-- **Combined Smart Scanner**: Analyzes message text and extracted URLs together (`POST /predict/combined`).
-- **Bounded Autonomous URL Investigation Agent**: Evidence-driven iterative investigation loop (`POST /investigate/url`) that selects registered tools, executes safely under strict budgets, reconciles evidence, records a decision trace, and stops cleanly.
+<p align="center">
+  <img src="https://img.shields.io/badge/AI-Powered-7C3AED?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Cybersecurity-Threat%20Intelligence-DC2626?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Python-FastAPI-2563EB?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-336791?style=for-the-badge" />
+</p>
 
-> **Important Distinction:** Machine-learning probabilities are statistical estimates, **not** proof that a URL is safe or malicious. Only verified exact threat-intelligence matches establish `confirmed_malicious`.
+---
 
-## Bounded Autonomous Investigation Loop (Milestone 7.x)
+## 🚨 The Problem: Scams Don't Arrive One at a Time
 
-1. Validate the submitted URL (without modifying the original URL passed to the frozen ML model).
-2. Execute minimal deterministic baseline checks: `url_structure_inspector` and `threat_intelligence_lookup`.
-3. Run the frozen URL ML model on the original URL string.
-4. Reconcile evidence. Stop immediately (`confirmed_threat_early_stop`) if a verified exact threat-intelligence match is found.
-5. Iteratively **observe evidence -> choose one registered tool -> execute safely -> reassess -> continue or stop**.
-6. Return an explainable report containing `assessment`, `evidence`, `decision_trace`, `stop_reason`, `planner_mode`, `budget_summary`, `duration_ms`, and `limitations`.
+A suspicious message rarely contains just one warning sign.
 
-### Registered Tools & Data Sources
+It might look like a delivery notification, a banking alert, a job offer, or an urgent account verification request. Hidden inside could be a phishing URL, a suspicious domain, or language designed to manipulate the recipient.
 
-| Tool | Purpose | Network / DB |
-| --- | --- | --- |
-| `url_structure_inspector` | Inspects scheme, hostname, path, IP literal, and embedded credentials. | Local only |
-| `threat_intelligence_lookup` | Queries local PostgreSQL URLhaus/OpenPhish indicators (exact hash + domain). | PostgreSQL |
-| `dns_investigator` | Resolves A/AAAA records and classifies public vs. non-public IP addresses. | DNS only |
-| `tls_investigator` | Bounded TLS handshake on port 443 to a validated pinned public IP with SNI/hostname verification. | TLS handshake only |
-| `domain_intelligence` | Authoritative RDAP registration metadata via IANA RDAP DNS bootstrap (offline PSL via `tldextract`). | HTTPS RDAP only |
-| `reputation_enrichment` | Optional official VirusTotal v3 / Google Safe Browsing v4 APIs with privacy sanitization. Returns `deferred` when keys are unset. | Opt-in HTTPS APIs |
+Traditional detection tools often approach these threats separately:
 
-See [`docs/REPUTATION_ENRICHMENT.md`](docs/REPUTATION_ENRICHMENT.md) for the reputation enrichment policy and deferral rationale.
+- Spam filters inspect message content.
+- URL scanners inspect links.
+- Reputation services check known malicious domains.
+- Security dashboards present isolated results.
 
-## Security Boundaries
+**But what happens when all these signals appear in the same message?**
 
-- Never fetches, downloads, or renders the investigated website.
-- Never executes arbitrary code, shell commands, imports, or unregistered tools.
-- DNS rebinding protection: resolves once, rejects any non-public IP (private, loopback, link-local, multicast, unspecified, reserved), pins TLS connection to the validated IP with original hostname SNI.
-- HTTPS-only RDAP and reputation requests with redirects disabled (`allow_redirects=False`), strict connect/read timeouts, and hard response-size limits.
-- Query parameters and fragments are stripped before calling optional third-party reputation APIs.
-- Raw exception details, stack traces, and credentials are never returned to clients.
-- External service outages, timeouts, rate limits, or missing/redacted RDAP fields are reported as **limitations**, never proof of malice or safety.
+That's the problem ScamShield AI is designed to address.
 
-## Investigation Budgets & Planner Fallback
+## ⚡ Introducing ScamShield AI
 
-Configurable via environment variables:
+ScamShield AI is an integrated threat detection and investigation platform that brings multiple security layers into one scanning experience.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `SCAMSHIELD_MAX_ITERATIONS` | `7` | Maximum tool selection iterations |
-| `SCAMSHIELD_MAX_WALL_SECONDS` | `20.0` | Total wall-clock deadline |
-| `SCAMSHIELD_PER_TOOL_TIMEOUT` | `8.0` | Per-tool execution timeout |
-| `SCAMSHIELD_MAX_EXTERNAL_REQUESTS` | `6` | Maximum external metadata lookups |
-| `SCAMSHIELD_MAX_EVIDENCE_RECORDS` | `12` | Maximum collected evidence items |
-| `SCAMSHIELD_NEW_DOMAIN_DAYS` | `30` | Threshold for newly registered domain supporting signal |
-| `GEMINI_API_KEY` | unset | Optional LLM planner (validated against strict `InvestigationDecision` schema) |
-| `GEMINI_PLANNER_MODEL` | `gemini-2.5-flash` | Gemini model used when `GEMINI_API_KEY` is configured |
-| `VIRUSTOTAL_API_KEY` | unset | Optional VirusTotal v3 domain lookup |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | unset | Optional Google Safe Browsing v4 lookup |
+Paste an SMS, email, or suspicious message. The platform analyzes the message, extracts embedded URLs, evaluates suspicious links, checks available threat intelligence, and combines the evidence into a consolidated risk assessment.
 
-When `GEMINI_API_KEY` is not set, or if an LLM response fails schema/allowlist validation, the agent automatically uses deterministic evidence-gap planning and reports `planner_mode: "deterministic_fallback"`.
+Instead of simply returning *Spam* or *Not Spam*, ScamShield AI aims to answer three more useful questions:
 
-If a budget is exhausted before relevant checks complete, the agent reports `investigation_status: "budget_exhausted"` and never presents the result as a confident low-risk verdict.
+1. **What looks suspicious?**
+2. **Why does it look suspicious?**
+3. **What evidence supports the final risk assessment?**
 
-## Evidence Hierarchy
+---
 
-1. **Verified exact threat-intelligence match** -> `confirmed_malicious` (`high`)
-2. **Unverified exact match** -> `suspicious` (`moderate`)
-3. **URL ML phishing prediction** -> `suspicious` (`moderate`, probabilistic)
-4. **Supporting signals** (non-public DNS, invalid TLS, HTTP/IP/credentials, newly registered/expired domain, unverified reputation hit) -> `needs_review` (`moderate`)
-5. **Budget exhausted with no strong threat signal** -> `inconclusive` (`unknown`)
-6. **Legitimate ML prediction with no supporting risk signals** -> `no_known_threat_detected` (`low` — not proof of safety)
-7. **Insufficient evidence** -> `inconclusive` (`unknown`)
+## 🔥 What Makes ScamShield Different?
 
-## Running & Testing
+### 01. Combined Smart Scanner
+**One input. Multiple detection engines.**
 
-```powershell
-# Compile check
-python -m compileall backend src
+Analyze an entire message instead of manually checking its text and links separately.
 
-# Start FastAPI backend
-uvicorn backend.main:app --reload
+- Detects suspicious message content.
+- Extracts URLs embedded in the message.
+- Evaluates each extracted URL using the URL detection pipeline.
+- Consolidates the results into a single assessment.
+- Presents evidence at both message and URL levels.
 
-# Run investigation test suites
-python -m src.risk_engine.test_investigation_tools
-python -m src.risk_engine.test_domain_intelligence
-python -m src.risk_engine.test_reputation_enrichment
-python -m src.risk_engine.test_investigation_planner
-python -m src.risk_engine.test_evidence_reconciler
-python -m src.risk_engine.test_investigation_orchestrator
+### 02. Multi-Model SMS Intelligence
+**Different models. A comparative detection approach.**
+
+ScamShield incorporates multiple machine learning approaches for SMS spam detection:
+
+| Model | Approach |
+|---|---|
+| Linear SVM | Traditional machine learning |
+| BiLSTM | Deep learning with sequential context |
+| DistilBERT | Transformer-based language understanding |
+
+The platform uses the existing trained models without requiring users to interact with separate detection tools.
+
+### 03. Machine Learning-Based URL Detection
+**Look beyond the visible link.**
+
+The URL detection engine uses a trained Random Forest classifier and a structured set of URL features to identify potentially malicious links.
+
+It evaluates URL characteristics rather than relying exclusively on whether a URL appears in a known blocklist.
+
+### 04. Threat Intelligence Integration
+**Known threats deserve more than a guess.**
+
+ScamShield incorporates threat-intelligence sources such as:
+
+- URLhaus
+- OpenPhish
+- PhishTank
+
+The objective is to supplement machine learning predictions with known-threat intelligence and fast URL lookups.
+
+### 05. Agentic URL Investigation
+**Detection is only the beginning. Investigation adds context.**
+
+ScamShield includes an investigation layer designed to gather additional information about suspicious URLs.
+
+Depending on availability, it can investigate:
+
+- DNS records
+- TLS certificate information
+- Domain registration information (RDAP)
+- External reputation signals
+- Threat-intelligence evidence
+
+The investigation is designed around bounded checks and evidence collection, rather than unrestricted autonomous browsing.
+
+### 06. Hybrid Decision Engine
+**AI should support security decisions, not make them blindly.**
+
+ScamShield combines deterministic security checks with optional Gemini-assisted analysis for ambiguous cases.
+
+Its decision architecture prioritizes verified security evidence. An LLM is not intended to independently declare a URL safe or override verified malicious evidence.
+
+The result is a more transparent approach to interpreting conflicting signals.
+
+---
+
+## 💡 Novelty: What's Actually New Here?
+
+The novelty is not simply using machine learning to classify spam. Individual spam classifiers and URL scanners already exist.
+
+**The differentiator is the integration of detection, investigation, evidence reconciliation, and consolidated risk assessment into one workflow.**
+
+| Conventional approach | ScamShield AI |
+|---|---|
+| Scans message text separately | Analyzes the complete message |
+| Requires separate URL checks | Automatically extracts and evaluates embedded URLs |
+| Relies on one detection technique | Combines multiple model-based and intelligence signals |
+| Often returns a simple classification | Builds an evidence-oriented risk assessment |
+| Treats detection as the endpoint | Adds a dedicated URL investigation layer |
+| Provides isolated results | Consolidates findings into one security workflow |
+
+### The Core USP
+
+> **ScamShield AI doesn't just ask whether a message is suspicious. It investigates the message, examines its links, correlates available threat evidence, and explains the resulting risk.**
+
+This integrated workflow is the central product proposition.
+
+---
+
+## 🧠 Under the Hood: How It Works
+
+```mermaid
+flowchart TD
+    A["SMS / Email / Suspicious Message"] --> B["Combined Smart Scanner"]
+    B --> C["Message Analysis"]
+    B --> D["URL Extraction"]
+    C --> E["SMS Detection Models"]
+    D --> F["URL ML Detection"]
+    D --> G["Threat Intelligence Lookup"]
+    D --> H["Agentic URL Investigation"]
+    E --> I["Evidence Reconciliation"]
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Hybrid Decision Engine"]
+    J --> K["Consolidated Risk Assessment"]
+    K --> L["Scan History & Analytics"]
 ```
 
-API docs (Swagger UI): `http://127.0.0.1:8000/docs`
+---
 
-### Example Request
+## 📊 Model Performance
 
-```powershell
-Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/investigate/url" `
-  -ContentType "application/json" `
-  -Body '{"url":"https://www.google.com"}'
+Performance results from the evaluated model runs:
+
+### SMS Detection — DistilBERT
+
+| Metric | Result |
+|---|---:|
+| Test Accuracy | 99% |
+| Spam Precision | 0.99 |
+| Spam Recall | 0.94 |
+| Spam F1-score | 0.96 |
+| Test Average Precision | 0.9837 |
+| Test Samples | 776 |
+
+### URL Phishing Detection — Random Forest
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 99.658% |
+| Precision | 99.87% |
+| Recall | 99.339% |
+| F1-score | 99.604% |
+| ROC-AUC | 0.99795 |
+| PR-AUC | 0.99846 |
+
+*These are results from specific evaluation runs and datasets, not a guarantee of real-world detection performance. Model predictions should be interpreted alongside investigation evidence.*
+
+---
+
+## 🖥️ Product Capabilities
+
+| Capability | Description |
+|---|---|
+| Combined scanning | Analyze messages and embedded URLs together |
+| SMS detection | SVM, BiLSTM and DistilBERT |
+| URL detection | Random Forest-based classification |
+| Threat intelligence | External malicious URL feeds |
+| URL investigation | DNS, TLS, RDAP and reputation checks |
+| Hybrid analysis | Deterministic checks with optional Gemini assistance |
+| User authentication | Secure authentication and role-based access |
+| Scan history | PostgreSQL-backed persistence |
+| Analytics dashboard | Security insights and scan statistics |
+| PDF reports | Exportable scan reports |
+| Admin dashboard | Administrative monitoring and controls |
+
+---
+
+## 🔐 Security Is Part of the Architecture
+
+Security software should take its own security seriously.
+
+ScamShield AI incorporates:
+
+- Argon2 password hashing.
+- JWT-based authentication.
+- User and administrator roles.
+- User-specific scan history.
+- PostgreSQL-backed persistence.
+- Bounded investigation operations.
+- Evidence-prioritized decision logic.
+
+**Security note:** The public demo is intended for demonstration purposes, not as a production security service. Do not submit real credentials, private messages, or sensitive personal information.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Machine Learning | Scikit-learn, TensorFlow/Keras, Transformers |
+| Database | PostgreSQL |
+| Authentication | JWT, Argon2 |
+| Threat Intelligence | URLhaus, OpenPhish, PhishTank |
+| Investigation | DNS, TLS, RDAP |
+| AI Assistance | Gemini |
+| Data Processing | Pandas, NumPy |
+
+---
+
+## 🚀 Run Locally
+
+### Prerequisites
+
+- Python installed
+- PostgreSQL configured and running
+- Project environment variables configured
+- Project dependencies installed
+
+### Setup
+
+```bash
+git clone https://github.com/kjuhi-18/SCAMSHIELD-AI.git
+cd SCAMSHIELD-AI
 ```
 
-### Example Response Shape
+Create and activate a virtual environment:
 
-```json
-{
-  "url": "https://www.google.com",
-  "investigation_status": "completed",
-  "stop_reason": "all_relevant_checks_completed",
-  "planner_mode": "deterministic_fallback",
-  "duration_ms": 1420.5,
-  "execution_summary": {
-    "planned_tool_count": 6,
-    "successful_tool_count": 6,
-    "failed_tool_count": 0,
-    "total_evidence_count": 7,
-    "iterations_used": 6,
-    "external_requests_used": 4
-  },
-  "decision_trace": [],
-  "assessment": {
-    "verdict": "no_known_threat_detected",
-    "risk_level": "low",
-    "confirmed_threat": false
-  },
-  "limitations": []
-}
+```bash
+python -m venv .venv
+.venv\Scripts\activate
 ```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure your environment variables using the project's `.env.example` as a reference. Set up the PostgreSQL database and required credentials.
+
+Start the application using the included single-URL launcher:
+
+```text
+START_SCAMSHIELD_SINGLE_URL.bat
+```
+
+The launcher starts the backend, frontend/API reverse proxy, and a Cloudflare Quick Tunnel for a shareable demonstration URL.
+
+**Note:** The Quick Tunnel URL is temporary. Keep your computer, database, and application services running while the demo is being accessed. Never commit `.env` files or credentials to GitHub.
+
+---
+
+
+
+## 🎯 The Bigger Vision
+
+Scams are evolving. Detection systems need to evolve beyond isolated classifiers.
+
+The long-term vision for ScamShield AI is to build a unified security layer that helps people understand suspicious digital communication before they interact with it.
+
+Not another spam filter.
+
+Not another URL checker.
+
+**A unified message-to-threat investigation platform.**
+
+---
+
+## 👨‍💻 Built By
+
+**Kunal Jhindal**
+
+B.Tech — Artificial Intelligence & Machine Learning  
+Symbiosis Institute of Technology, Pune
+
+Interested in Machine Learning, Data Science, and building practical AI-powered systems.
+
+- GitHub: [@kjuhi-18](https://github.com/kjuhi-18)
+- Portfolio: [kunaljhindal.vercel.app](https://kunaljhindal.vercel.app/)
+
+---
+
+<p align="center">
+  <strong>SCAMSHIELD AI</strong><br/>
+  <em>Detect smarter. Investigate deeper. Stay safer.</em>
+</p>

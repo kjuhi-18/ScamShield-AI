@@ -1,0 +1,4 @@
+Model,Accuracy,Spam Precision,Spam Recall,Spam F1,False Positives,False Negatives
+Linear SVM,0.9871,0.9681,0.9286,0.9482,3,7
+BiLSTM,0.9845,0.9388,0.9388,0.9388,6,6
+DistilBERT,0.990979,0.9892,0.9388,0.9634,1,6

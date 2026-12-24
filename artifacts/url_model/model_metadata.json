@@ -1,0 +1,24 @@
+{
+    "model_name": "XGBoost",
+    "dataset": "PhiUSIIL Phishing URL Dataset",
+    "dataset_records_after_deduplication": 235370,
+    "features_count": 18,
+    "test_metrics": {
+        "Accuracy": 0.9973658868181046,
+        "Phishing Precision": 0.9997332088307878,
+        "Phishing Recall": 0.994097360392625,
+        "Phishing F1": 0.9969073193442187,
+        "ROC-AUC": 0.9987126890076027
+    },
+    "confusion_matrix": [
+        [
+            14989,
+            89
+        ],
+        [
+            4,
+            20224
+        ]
+    ],
+    "saved_at_utc": "2026-12-18T18:42:17.602639+00:00"
+}

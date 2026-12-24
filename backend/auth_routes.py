@@ -4,7 +4,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.auth import create_access_token, get_current_user, hash_password, require_admin, verify_password
-from backend.auth_schemas import AuthResponse, LoginRequest, RegisterRequest, UserResponse
+from backend.auth_schemas import (
+    AuthResponse,
+    LoginRequest,
+    RegisterRequest,
+    UserResponse,
+    AdminCredentialUpdateRequest,
+)
 from backend.database import get_db
 from backend.models import ScanHistory, User
 
@@ -105,4 +111,43 @@ def admin_analytics(db: Session = Depends(get_db)):
         "daily": [{"date": day.isoformat(), "count": count} for day, count in daily],
         "scan_types": [{"scan_type": str(name), "count": count} for name, count in by_type],
         "verdicts": [{"verdict": str(name), "count": count} for name, count in by_verdict],
+    }
+@admin_router.patch("/me/credentials")
+def update_admin_credentials(
+    body: AdminCredentialUpdateRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    target = db.query(User).filter(User.id == admin.id).first()
+
+    if target is None:
+        raise HTTPException(status_code=404, detail="Admin account not found.")
+
+    if not verify_password(body.current_password, target.password_hash):
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+
+    new_email = str(body.new_email).lower().strip()
+
+    existing = db.query(User.id).filter(
+        func.lower(User.email) == new_email,
+        User.id != target.id
+    ).first()
+
+    if existing:
+        raise HTTPException(status_code=409, detail="This email is already registered.")
+
+    target.email = new_email
+    target.password_hash = hash_password(body.new_password)
+
+    try:
+        db.commit()
+        db.refresh(target)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email update failed.")
+
+    return {
+        "success": True,
+        "message": "Admin credentials updated successfully.",
+        "email": target.email
     }

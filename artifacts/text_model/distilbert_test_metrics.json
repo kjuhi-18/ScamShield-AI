@@ -1,0 +1,32 @@
+{
+    "model": "DistilBERT",
+    "accuracy": 0.990979381443299,
+    "average_precision": 0.983726174044552,
+    "classification_report": {
+        "ham": {
+            "precision": 0.9912152269399708,
+            "recall": 0.9985250737463127,
+            "f1-score": 0.9948567229977957,
+            "support": 678.0
+        },
+        "spam": {
+            "precision": 0.989247311827957,
+            "recall": 0.9387755102040817,
+            "f1-score": 0.9633507853403142,
+            "support": 98.0
+        },
+        "accuracy": 0.990979381443299,
+        "macro avg": {
+            "precision": 0.9902312693839639,
+            "recall": 0.9686502919751971,
+            "f1-score": 0.9791037541690549,
+            "support": 776.0
+        },
+        "weighted avg": {
+            "precision": 0.9909667015778866,
+            "recall": 0.990979381443299,
+            "f1-score": 0.9908778803554849,
+            "support": 776.0
+        }
+    }
+}

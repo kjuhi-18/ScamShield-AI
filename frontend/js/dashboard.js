@@ -1,5 +1,7 @@
-const API = "http://127.0.0.1:8000";
+const API = "/api";
+
 const AUTH_TOKEN = sessionStorage.getItem("scamshield_access_token");
+
 if (!AUTH_TOKEN) window.location.replace("auth.html");
 
 async function apiFetch(url, options = {}) {
