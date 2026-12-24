@@ -35,6 +35,11 @@ class CombinedURLResult(BaseModel):
     exact_match: bool = False
     confirmed_match: bool = False
     domain_match_count: int = 0
+        # Automatic agentic investigation
+    investigation_triggered: bool = False
+    investigation: dict | None = None
+    investigation_verdict: str | None = None
+    investigation_risk_level: str | None = None
 
 
 class CombinedScanResponse(BaseModel):
