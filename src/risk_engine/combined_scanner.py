@@ -6,6 +6,10 @@ from src.url_detection.predict import predict_url
 from src.url_detection.url_extractor import extract_urls
 from src.url_detection.threat_intel import check_url_threat_intel
 from src.risk_engine.investigation_orchestrator import investigate_url
+from src.risk_engine.hybrid_decision import (
+    build_hybrid_decision,
+    prediction_from_hybrid_decision,
+)
 
 
 def _should_investigate(result: dict) -> bool:
@@ -119,6 +123,18 @@ def analyse_single_url(db: Session, url: str) -> dict:
         except Exception:
             # Preserve the existing URL result if deeper checks fail.
             result["investigation_error"] = "Additional investigation was unavailable."
+
+    # Apply the same final decision policy used by the standalone URL endpoint.
+    hybrid_decision = build_hybrid_decision(
+        model_prediction=model_result.get("prediction"),
+        intel=intel,
+        investigation=result.get("investigation"),
+    )
+    result["hybrid_decision"] = hybrid_decision
+    result["prediction"] = prediction_from_hybrid_decision(
+        hybrid_decision,
+        threat_type=result.get("threat_type"),
+    )
     return result
 
 

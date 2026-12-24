@@ -183,6 +183,21 @@ function showResult(id, data, type) {
                 "Threat-intelligence status was not available for this scan.";
         }
 
+        const hybrid = data.hybrid_decision && typeof data.hybrid_decision === "object"
+            ? data.hybrid_decision : null;
+        const hybridText = hybrid
+            ? `<div class="result-description">
+                <strong>HYBRID DECISION</strong><br>
+                Verdict: ${safe(String(hybrid.verdict || "inconclusive").replaceAll("_", " ").toUpperCase())}<br>
+                Risk level: ${safe(String(hybrid.risk_level || "unknown").toUpperCase())}<br>
+                Decision source: ${safe(String(hybrid.decision_source || "deterministic"))}
+                ${hybrid.llm_review?.rationale
+                    ? `<br>AI evidence review: ${safe(hybrid.llm_review.rationale)}`
+                    : ""}
+                <br><small>${safe(hybrid.safety_note || "Automated assessment; not a guarantee of safety.")}</small>
+              </div>`
+            : "";
+
         intelligence = `
           <div class="result-meta">
             <strong>THREAT INTELLIGENCE</strong><br>
@@ -198,6 +213,7 @@ function showResult(id, data, type) {
             <div class="result-description">
                 ${safe(explanation)}
             </div>
+            ${hybridText}
           </div>`;
     }
 

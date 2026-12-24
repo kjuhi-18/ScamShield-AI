@@ -58,3 +58,4 @@ class URLResponse(BaseModel):
     # Optional agentic evidence; null when no deeper investigation was needed.
     investigation_triggered: bool = False
     investigation: dict | None = None
+    hybrid_decision: dict | None = None

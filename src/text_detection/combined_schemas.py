@@ -40,6 +40,7 @@ class CombinedURLResult(BaseModel):
     investigation: dict | None = None
     investigation_verdict: str | None = None
     investigation_risk_level: str | None = None
+    hybrid_decision: dict | None = None
 
 
 class CombinedScanResponse(BaseModel):

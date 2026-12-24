@@ -33,6 +33,10 @@ from src.risk_engine.investigation_schemas import (
 from src.risk_engine.investigation_orchestrator import (
     investigate_url
 )
+from src.risk_engine.hybrid_decision import (
+    build_hybrid_decision,
+    prediction_from_hybrid_decision,
+)
 from backend.database import get_db
 from backend.models import ScanHistory, User
 from backend.auth import get_current_user
@@ -335,8 +339,23 @@ def predict_url_endpoint(
                 # A failed enrichment must not discard the base ML/TI result.
                 logger.exception("Automatic URL investigation failed")
 
+        # 6. Final hybrid decision: deterministic evidence hierarchy first,
+        # optional Gemini review for ambiguous cases. Gemini cannot downgrade
+        # a positive signal or override verified threat intelligence.
+        hybrid_decision = build_hybrid_decision(
+            model_prediction=model_prediction,
+            intel=intel,
+            investigation=investigation_result,
+        )
+        final_prediction = prediction_from_hybrid_decision(
+            hybrid_decision,
+            threat_type=matched_threat_type,
+        )
+
+        response_data["prediction"] = final_prediction
         response_data["investigation_triggered"] = investigation_triggered
         response_data["investigation"] = investigation_result
+        response_data["hybrid_decision"] = hybrid_decision
         response = URLResponse(**response_data)
 
         # 6. Save one canonical URL scan record, including the investigation
@@ -348,9 +367,9 @@ def predict_url_endpoint(
             input_text=body.url,
             prediction=response.prediction,
             model=(
-                "url_random_forest+threat_intel+investigation"
+                "url_random_forest+threat_intel+agentic+hybrid"
                 if investigation_triggered
-                else "url_random_forest+threat_intel"
+                else "url_random_forest+threat_intel+hybrid"
             ),
             score=response.phishing_probability,
             score_type="phishing_probability",
